@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Time: dinosaur survival</title>
+<meta name="description" content="An open-world dinosaur survival game in your browser. Play as eight prehistoric animals: hunt or graze, grow up, and raise the next generation.">
+<meta property="og:title" content="Deep Time: dinosaur survival">
+<meta property="og:description" content="An open-world dinosaur survival game in your browser. Play as eight prehistoric animals: hunt or graze, grow up, and raise the next generation.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://andrewsmith4501-oss.github.io/deep-time/icons/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101a13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deep Time">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--ink:#17221a;--bone:#f3efe0;--moss:#2f4a30;--deep:#101a13;--fern:#8fbf5a;--crest:#ff5a36;--sun:#f4c542;--water:#63c3d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep);color:var(--bone);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+h1,h2,.d{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:900;line-height:.92;margin:0;letter-spacing:-.005em}
+button{font:700 17px/1.1 "Sofia Sans",system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+.solid{background:var(--crest);color:#1b0b05;border-radius:6px;padding:0 22px}.solid:hover{background:#ff7352}
+.line{border-radius:6px;padding:0 18px;background:rgba(243,239,224,.14)}.line:hover{background:rgba(243,239,224,.24)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="load">
+<canvas id="c" tabindex="0" aria-label="Game view"></canvas>
+
+<style>
+#load{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#e98a4a 0,#d2603a 38%,#5b2f2b 60%,#101a13 61%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom));transition:opacity .9s;overflow:hidden}
+#load.gone{opacity:0;pointer-events:none}
+#load svg{position:absolute;left:0;right:0;bottom:36%;width:100%;height:auto;min-height:240px;display:block}
+#load h1{font-size:clamp(64px,15vw,150px);position:relative}
+#load p{margin:14px 0 10px;font-weight:600;position:relative}
+.track{height:6px;background:rgba(243,239,224,.2);border-radius:3px;overflow:hidden;max-width:560px;position:relative}
+#bar{height:100%;width:2%;background:var(--crest)}
+</style>
+<div id="load">
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="860" cy="190" r="92" fill="#ffd9a0"/><path d="M0 420V300L150 210l70 40 130-120 90 90 60-30 120 110 140-60 110 50 120-80 110 60 100-40v230z" fill="#8a3f33"/><path d="M0 420v-60l120-26 180 20 240-34 260 30 200-22 200 30v62z" fill="#101a13"/><path d="M300 352c14-46 44-70 92-74 28-3 46-12 60-30 14-20 34-32 62-30 24 2 40 14 44 28l-20 6-26 2 24 8-30 8c-22 4-32 18-38 38-8 26-24 40-46 46l6 24 18 6v6h-30l-8-36-24-6-18 22 10 14v6h-24l-6-22 22-30c-30-4-60 2-108 24 8-16 20-28 40-10z" fill="#101a13"/></svg>
+<h1>Deep Time</h1><p id="ltxt" role="status">Winding back 66 million years</p><div class="track"><div id="bar"></div></div>
+</div>
+
+<style>
+#title{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;pointer-events:none;padding:calc(20px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(28px + env(safe-area-inset-left));background:linear-gradient(90deg,rgba(16,26,19,.72) 0,rgba(16,26,19,.38) 34%,transparent 58%)}
+[data-mode=title] #title{display:flex}#title button{pointer-events:auto}
+#title .top{display:flex;justify-content:space-between;align-items:center}
+#title .top h1{font-size:34px}
+#title .mid{max-width:520px}
+#tname{font-size:clamp(52px,7.4vw,104px);text-wrap:balance}
+#tblurb{margin:12px 0 6px;font-size:18px;max-width:42ch}
+#tmeta{margin:0 0 14px;font-weight:600;color:#d9dcc4}
+#pips{display:grid;gap:6px;max-width:300px;margin-bottom:20px}
+#pips div{display:grid;grid-template-columns:94px 1fr;align-items:center;font-weight:600}
+#pips i{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#pips b{height:9px;border-radius:2px;background:rgba(243,239,224,.2)}#pips b.on{background:var(--fern)}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.go button{min-height:52px;font-size:19px}
+#species{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;margin:0 -28px;padding:4px 28px}
+#species button{flex:none;padding:0 16px;font:800 25px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;border-radius:6px;color:rgba(243,239,224,.78);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#species button[aria-checked=true]{background:var(--bone);color:var(--ink);text-shadow:none}
+@media (max-aspect-ratio:21/20){#title{background:linear-gradient(0deg,rgba(16,26,19,.93) 0,rgba(16,26,19,.72) 44%,transparent 62%);justify-content:flex-end;gap:14px}#title .top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:20px;right:20px}#tname{font-size:clamp(46px,14vw,76px)}#tblurb{font-size:16px;margin:8px 0 4px}#pips{margin-bottom:14px}#species{order:-1;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}}
+@media (max-height:470px){#tblurb{display:none}#tname{font-size:46px}#pips{margin-bottom:10px;gap:2px}#tmeta{margin:4px 0 6px}#title .top h1{font-size:24px}.go button{min-height:44px}#title{padding-top:8px;padding-bottom:6px}}
+</style>
+<section id="title" aria-label="Choose your dinosaur">
+<div class="top"><h1>Deep Time</h1><button class="line" id="fs">Full screen</button></div>
+<div class="mid"><h2 id="tname"></h2><p id="tblurb"></p><p id="tmeta"><span id="tdiet"></span>. Ability: <span id="tab"></span></p><div id="pips"></div><div class="go"><button class="solid" id="continue" hidden></button><button class="solid" id="play">Hatch</button></div></div>
+<div id="species" role="radiogroup" aria-label="Species"></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;display:none;pointer-events:none;--l:calc(18px + env(safe-area-inset-left));--r:calc(18px + env(safe-area-inset-right));--t:calc(12px + env(safe-area-inset-top));--b:calc(18px + env(safe-area-inset-bottom));text-shadow:0 1px 4px rgba(0,0,0,.65)}
+[data-mode=play] #hud,[data-mode=pause] #hud{display:block}
+#compass{position:absolute;top:var(--t);left:50%;transform:translateX(-50%);width:min(340px,44vw);height:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#info{position:absolute;top:var(--t);left:var(--l);max-width:min(240px,27vw)}
+#goal{font-weight:700;line-height:1.2}#clock{font-size:14px;color:#dfe0cb}
+#menu{position:absolute;top:var(--t);right:var(--r);pointer-events:auto;padding:0 16px}
+#vit{position:absolute;left:var(--l);bottom:var(--b);width:min(250px,34vw);display:grid;gap:6px}
+#stage{font-size:25px}
+.gr{height:4px;background:rgba(16,26,19,.6);border-radius:2px;overflow:hidden}.gr i{display:block;height:100%;background:var(--sun);transform-origin:0 50%}
+.vb{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:center}.vb svg{width:20px;height:20px;fill:var(--bone);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.vb div{height:10px;background:rgba(16,26,19,.62);border-radius:3px;overflow:hidden}.vb i{display:block;height:100%;transform-origin:0 50%;transition:transform .15s}
+.vb div.low{animation:pulse .8s infinite alternate}@keyframes pulse{to{background:rgba(255,90,54,.7)}}
+#b-hp{background:#e2503a}#b-st{background:var(--bone)}#b-fo{background:var(--fern)}#b-wa{background:var(--water)}
+#prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:rgba(16,26,19,.72);padding:9px 16px;border-radius:6px;font-weight:700;white-space:nowrap}#prompt kbd{font:800 16px/1 "Sofia Sans";background:var(--bone);color:var(--ink);padding:3px 8px;border-radius:4px;margin-right:8px;text-shadow:none}#prompt.no kbd{display:none}
+#ab{position:absolute;right:var(--r);bottom:var(--b);background:rgba(16,26,19,.62);border-radius:6px;padding:10px 14px;font-weight:700;overflow:hidden}#ab::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--crest);transform-origin:0 50%;transform:scaleX(calc(1 - var(--cd,0)))}#ab kbd{font:800 15px/1 "Sofia Sans";background:var(--bone);color:var(--ink);padding:3px 7px;border-radius:4px;margin-right:8px;text-shadow:none}
+#nestBtn{position:absolute;left:50%;bottom:calc(var(--b) + 2px);transform:translateX(-50%);pointer-events:auto;text-shadow:none}
+.tag{position:absolute;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);font-weight:700;background:rgba(16,26,19,.6);padding:5px 13px;border-radius:5px}#hide{top:calc(var(--t) + 98px)}
+#toasts{position:absolute;left:0;right:0;top:19%;display:grid;justify-items:center;gap:8px;text-align:center}
+.toast{display:grid;animation:in .5s both;padding:0 20px}.toast strong{font:900 clamp(34px,5.4vw,58px)/.95 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.toast span{font-size:17px;font-weight:600}.toast.warn strong{color:#ff8a6c}.toast.out{opacity:0;transition:opacity .5s}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.mark,.ebar{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.15;will-change:transform}.mark b{display:block;font:800 21px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.mark::after{content:"";display:block;width:10px;height:10px;margin:4px auto 0;background:currentColor;transform:rotate(45deg)}.mark.w{color:#8fe3f2}.mark.f{color:#c4ec8c}.mark.d{color:#ff8a6c}
+.ebar span{font:800 18px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.ebar i{display:block;width:92px;height:6px;background:rgba(16,26,19,.7);border-radius:3px;overflow:hidden;margin-top:3px}.ebar b{display:block;height:100%;background:var(--crest);transform-origin:0 50%}
+#touch{display:none}
+@media (pointer:coarse){#touch{display:block}#ab,#prompt kbd{display:none}#prompt{bottom:auto;top:calc(var(--t) + 62px);font-size:15px;padding:6px 12px}.tag{top:calc(var(--t) + 104px)}#vit{bottom:auto;top:calc(var(--t) + 70px);width:min(170px,34vw);gap:4px}#stage{font-size:21px}.vb{grid-template-columns:16px 1fr;gap:6px}.vb svg{width:16px;height:16px}.vb div{height:8px}#nestBtn{bottom:auto;top:calc(var(--t) + 150px)}#info{font-size:14px}}
+#stick{position:absolute;width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;background:rgba(243,239,224,.13);border:2px solid rgba(243,239,224,.35);opacity:0;transition:opacity .15s}#stick.on{opacity:1}#stick.run{border-color:var(--crest)}#knob{position:absolute;left:29px;top:29px;width:50px;height:50px;border-radius:50%;background:rgba(243,239,224,.75)}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;width:62px;height:62px;padding:0;font-size:14px;background:rgba(16,26,19,.55);border:2px solid rgba(243,239,224,.4);display:grid;place-items:center;touch-action:none;overflow:hidden}.tb.dn{background:rgba(243,239,224,.4)}.tb.lit{border-color:var(--sun)}
+#t-atk{width:86px;height:86px;right:var(--r);bottom:var(--b);font-size:17px;background:rgba(255,90,54,.78);color:#1b0b05;text-shadow:none;border-color:transparent}
+#t-use{right:calc(var(--r) + 98px);bottom:calc(var(--b) - 4px);width:68px;height:68px;opacity:.55}#t-use.on{opacity:1;background:var(--fern);color:var(--ink);text-shadow:none;border-color:transparent}
+#t-ab{right:calc(var(--r) + 82px);bottom:calc(var(--b) + 76px);width:70px;height:70px;line-height:1.05}#t-ab::after{content:"";position:absolute;inset:auto 0 0 0;height:calc(100%*var(--cd,0));background:rgba(16,26,19,.72)}
+#t-jump{right:var(--r);bottom:calc(var(--b) + 98px)}
+#t-sense{right:var(--r);bottom:calc(var(--b) + 172px);width:56px;height:56px}
+#t-crouch{right:calc(var(--r) + 66px);bottom:calc(var(--b) + 158px);width:56px;height:56px}
+#t-rest{right:calc(var(--r) + 160px);bottom:calc(var(--b) + 72px);width:52px;height:52px;font-size:13px}
+</style>
+<section id="hud" aria-label="Status">
+<canvas id="compass" width="680" height="52"></canvas>
+<div id="info"><div id="goal"></div><div id="clock"></div></div>
+<button id="menu" class="line">Menu</button>
+<div id="vit"><div class="d" id="stage"></div><div class="gr"><i id="grow"></i></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Health</title><path d="M12 21S3 14.5 3 8.6C3 5.500 5.400 3.500 8 3.500c1.700 0 3.200.9 4 2.300.8-1.400 2.300-2.300 4-2.300 2.600 0 5 2 5 5.100C21 14.500 12 21 12 21z"/></svg><div><i id="b-hp"></i></div></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Stamina</title><path d="M14 2 4 14h6l-1 8 11-13h-7z"/></svg><div><i id="b-st"></i></div></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Food</title><path d="M20.500 3.500C12 3 5 6 4.500 13c-.1 1.500.2 2.700.7 3.700L2.500 20l1.500 1.500 3-3c1 .5 2.200.8 3.500.7C18 18.500 21 12 20.500 3.500zM8 16c2-4 5-6.500 8.500-8.500C14 11 11 13.700 8 16z"/></svg><div><i id="b-fo"></i></div></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Water</title><path d="M12 2.500S5 10.700 5 15a7 7 0 0 0 14 0c0-4.300-7-12.500-7-12.500z"/></svg><div><i id="b-wa"></i></div></div></div>
+<div id="marks"></div><div id="ebars"></div><div id="toasts" role="status"></div>
+<div class="tag" id="restTag" hidden>Resting. Move to wake</div><div class="tag" id="hide" hidden><span id="hideV"></span></div>
+<div id="prompt" hidden><kbd>E</kbd><span id="ptext"></span></div>
+<div id="ab"><kbd>R</kbd><span id="abName"></span></div>
+<button id="nestBtn" class="solid" hidden>Build nest</button>
+<div id="touch"><div id="stick"><div id="knob"></div></div><button class="tb" id="t-atk">Attack</button><button class="tb" id="t-use"><span>Use</span></button><button class="tb" id="t-ab">Ability</button><button class="tb" id="t-jump">Jump</button><button class="tb" id="t-sense">Scent</button><button class="tb" id="t-crouch">Sneak</button><button class="tb" id="t-rest">Rest</button></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(16,26,19,.90);overflow:auto;touch-action:pan-y;padding:calc(22px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.sheet>.in{max-width:960px;margin:0 auto;display:grid;gap:18px}
+.sheet h2{font-size:clamp(44px,8vw,78px)}.sheet p{margin:0;max-width:60ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tabs [data-tab]{padding:0 16px;border-radius:6px}.tabs [aria-selected=true]{background:var(--bone);color:var(--ink)}.tabs .sp{flex:1}
+#pane-map{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px}#mapc{width:min(100%,max(300px,calc(100vh - 150px)));justify-self:end;aspect-ratio:1;border-radius:8px;display:block}#pane-map h3{font:800 28px/1 "Sofia Sans Extra Condensed",sans-serif;margin:0 0 12px}#lms{gap:6px}#lms li.un{opacity:.6}#lms span{font-size:14px}
+body:has(.sheet:not([hidden])) #hud{display:none!important}
+@media (max-width:640px){#pane-map{grid-template-columns:1fr;gap:16px}#mapc{justify-self:start;width:100%}.tabs .sp{flex:1 0 100%;height:0}.tabs [data-tab]{padding:0 12px}}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 36px}.keys div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:7px 0;border-bottom:1px solid rgba(243,239,224,.16)}.keys b{color:var(--sun)}
+.set{display:grid;gap:16px;max-width:520px}.set label{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:14px;font-weight:600;min-height:44px}.set input[type=range]{accent-color:var(--crest);width:100%;height:30px;touch-action:pan-x}.set select{font:600 16px "Sofia Sans",sans-serif;min-height:44px;background:var(--moss);color:var(--bone);border:0;border-radius:6px;padding:0 12px}.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--crest)}
+ul.pl{list-style:none;margin:0;padding:0;display:grid;gap:8px}ul.pl li{display:grid}ul.pl strong{font-size:18px}#goals li.done{opacity:.55;text-decoration:line-through}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}.two h3{font:800 28px/1 "Sofia Sans Extra Condensed",sans-serif;margin:0 0 12px}
+#chOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}#chOpts button{background:var(--moss);border-radius:8px;padding:22px 18px;text-align:left;display:grid;gap:8px;align-content:start}#chOpts button:hover,#chOpts button:focus-visible{background:#41653f}#chOpts strong{font:900 34px/.95 "Sofia Sans Extra Condensed",sans-serif}#chOpts span{font-weight:400}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin:0}dt{font-weight:600;color:#d5d8c0}dd{margin:0;font:900 46px/1 "Sofia Sans Extra Condensed",sans-serif}
+</style>
+<section class="sheet" id="pause" hidden aria-label="Menu"><div class="in">
+<div class="tabs" role="tablist"><button role="tab" data-tab="map">Map</button><button role="tab" data-tab="line">Bloodline</button><button role="tab" data-tab="keys">Controls</button><button role="tab" data-tab="set">Settings</button><span class="sp"></span><button class="line" id="quit">Save and quit</button><button class="solid" id="resume">Resume</button></div>
+<div class="pane" id="pane-map"><canvas id="mapc" role="img" aria-label="Map of the valley"></canvas><div><h3 id="mapn"></h3><ul class="pl" id="lms"></ul></div></div>
+<div class="pane" id="pane-line" hidden><div class="two"><div><h3>Inherited traits</h3><ul class="pl" id="traits"></ul></div><div><h3>Milestones</h3><ul class="pl" id="goals"></ul></div></div></div>
+<div class="pane" id="pane-keys" hidden><div class="keys">
+<div><b>Move</b><span>W A S D, or left stick. Touch: drag on the left side</span></div><div><b>Look</b><span>Mouse or right stick. Touch: drag on the right side</span></div><div><b>Sprint</b><span>Shift or left trigger. Touch: push the stick past its edge</span></div><div><b>Attack</b><span>Left click, F or right trigger</span></div><div><b>Eat, drink</b><span>Hold E or X on a controller</span></div><div><b>Ability</b><span>R, right click or B</span></div><div><b>Jump, flap</b><span>Space or A. Hold while flying to climb</span></div><div><b>Scent</b><span>Q or Y. Marks water, food and danger</span></div><div><b>Sneak</b><span>C or right stick press. Hides you in ferns</span></div><div><b>Rest</b><span>X or Z key, D-pad up. Heals and passes time</span></div><div><b>Build nest</b><span>N or D-pad right, once adult</span></div><div><b>Map, menu</b><span>M, Esc or Start</span></div><div><b>Fly</b><span>Quetzalcoatlus steers where you look. Dive for speed, pull up to climb</span></div><div><b>Zoom</b><span>Mouse wheel</span></div></div></div>
+<div class="pane" id="pane-set" hidden><div class="set"><label for="quality">Graphics<select id="quality"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><p id="qnow" style="font-size:14px"></p><label for="v-master">Volume<input type="range" id="v-master" min="0" max="1" step=".01"></label><label for="v-music">Music<input type="range" id="v-music" min="0" max="1" step=".01"></label><label for="v-sfx">Sounds<input type="range" id="v-sfx" min="0" max="1.2" step=".01"></label><label for="sens">Look speed<input type="range" id="sens" min=".3" max="2.5" step=".05"></label><label for="inv">Invert look<input type="checkbox" id="inv"></label></div></div>
+</div></section>
+<section class="sheet" id="choose" hidden aria-label="Next generation" style="display:grid;align-items:center"><div class="in"><h2 id="chTitle"></h2><p id="chText"></p><div id="chOpts"></div></div></section>
+<section class="sheet" id="dead" hidden aria-label="You died" style="display:grid;align-items:center;background:rgba(32,10,6,.84)"><div class="in"><h2>Extinct, for now</h2><p id="dText"></p><dl id="dStats"></dl><div class="go"><button class="solid" id="dAgain">Hatch again</button><button class="line" id="dQuit">Choose another species</button></div></div></section>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+const fail = (m) => { document.getElementById('ltxt').textContent = m; };
+try {
+  const { Game } = await import('./js/game.js');
+  const g = window.game = new Game(); await g.load();
+} catch (e) { console.error(e); fail(/webgl/i.test(e.message) ? 'This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.' : 'The world failed to load: ' + e.message); }
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
