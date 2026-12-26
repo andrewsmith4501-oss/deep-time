@@ -21,6 +21,24 @@ Hatch, eat, drink, grow up, dodge whatever wants to eat you, then build a nest a
 | Quetzalcoatlus | Meat | Flight |
 | Thescelosaurus | Plants | Dash (hard mode) |
 
+## Quests and powers
+
+Every landmark hides a heart stone standing in a golden light. Touch it to begin that landmark's challenge, and win it to learn a power.
+
+| Landmark | Challenge | Power |
+| --- | --- | --- |
+| Mirror Lake | The Singing Stones (memory) | Resonance: stun nearby animals |
+| Painted Badlands | The Painted Slabs (logic) | Camouflage |
+| The Drowned Forest | The Marsh Light (chase) | Night eyes |
+| Giants' Grove | The Elders' Order (riddle) | Renewal: heal |
+| The Bone Field | The Old King's Bones (search) | Old King's fury: bonus damage |
+| Mount Ember | The Ember Harvest (timed) | Ember rush: burning dash |
+| Seaway Shore | The Tide Stones (logic) | Seaborn: strong swimmer |
+| Thunder Gorge | The Thunder Run (race) | Second wind: cheaper sprinting |
+| Fern Prairie | The Lost Hatchling (escort) | Kin call: summon an ally |
+
+Learn all nine to claim Primal form. Powers pass down the bloodline, but every new hatchling has to find the landmarks again.
+
 ## Controls
 
 | Action | Keyboard and mouse | Controller | Touch |
@@ -31,6 +49,8 @@ Hatch, eat, drink, grow up, dodge whatever wants to eat you, then build a nest a
 | Attack | Left click or F | Right trigger | Attack |
 | Eat, drink | Hold E | Hold X | Eat |
 | Ability | R or right click | B | Ability |
+| Use power | T, or 1 to 7 | Left bumper | Power button |
+| Swap power | G | D-pad left | Swap |
 | Jump, flap | Space | A | Jump |
 | Scent | Q | Y | Scent |
 | Sneak | C | Right stick press | Sneak |

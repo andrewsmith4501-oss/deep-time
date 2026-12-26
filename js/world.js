@@ -48,7 +48,7 @@ export class World {
     await this.erode(70000, p => progress(0.45 + 0.35 * p));
     // carve the rivers again so erosion never dams them
     for (let k = 0; k < N * N; k++) if (riv[k] < 1.35) h[k] = Math.min(h[k], lerp(-rivW[k], 0.7, smooth(0.35, 1.35, riv[k])));
-    await tick(); this.derive(); progress(0.95); await tick();
+    this.makeArenas(); await tick(); this.derive(); progress(0.95); await tick();
   }
 
   raw(x, z, rd, rdeep) {
@@ -103,6 +103,15 @@ export class World {
       if (d % 7000 === 6999) { progress(d / n); await tick(); }
     }
   }
+
+  /** choose a level clearing for each landmark's quest and smooth the ground there */
+  makeArenas() {
+    this.arenas = {}; const R0 = { lake: 150, ember: 150, gorge: 85, drowned: 60, badlands: 120, seaway: 120, grove: 90, bones: 0, prairie: 90 }, r = rng(17), h = this.h; for (const l of LANDMARKS) {
+      let b = null, bs = 1e9; for (let i = 0; i < 420; i++) { const a = r() * 6.2832, d = Math.sqrt(r()) * R0[l.id], x = l.x + Math.cos(a) * d + (l.id === 'bones' ? 34 : 0), z = l.z + Math.sin(a) * d - (l.id === 'bones' ? 26 : 0), y = this.height(x, z), lo = l.id === 'drowned' ? -.5 : 1.6; let s = y < lo ? (lo - y) * 12 : 0; for (let k = 0; k < 12; k++) for (const q of [9, 20, 30]) { const A = k / 12 * 6.2832, X = x + Math.cos(A) * q, Z = z + Math.sin(A) * q, H = this.height(X, Z); s += Math.abs(H - y) * .5 + (H < -.6 ? 1.2 : 0) + (this.riv[this.idx(X, Z)] < 2 ? 3 : 0); } s += d * .02; if (s < bs) { bs = s; b = [x, z]; } if (!R0[l.id]) break; }
+      const [x, z] = b; let m = 0, n = 0; for (let k = 0; k < 16; k++) for (const q of [0, 8, 16, 24]) { m += this.height(x + Math.cos(k * .3927) * q, z + Math.sin(k * .3927) * q); n++; } m = Math.max(m / n, l.id === 'drowned' ? 1.3 : 1.9); this.arenas[l.id] = { x, z }; const c = Math.ceil(48 / CELL), ci = Math.round((x + HALF) / CELL), cj = Math.round((z + HALF) / CELL); for (let j = -c; j <= c; j++) for (let i = -c; i <= c; i++) { const k = clamp(cj + j, 0, N - 1) * N + clamp(ci + i, 0, N - 1), d = Math.hypot(i, j) * CELL; h[k] = lerp(h[k], m + (h[k] - m) * .06, smooth(46, 24, d)); }
+    }
+  }
+  inArena(x, z, R = 25) { for (const k in this.arenas) { const a = this.arenas[k]; if (Math.hypot(x - a.x, z - a.z) < R) return true; } return false; }
 
   derive() {
     const h = this.h, nrm = this.nrm = new Float32Array(N * N * 2), ao = new Float32Array(N * N);

@@ -37,7 +37,7 @@ export class Creature {
   }
   massK() { return Math.pow(this.scale, 1.6); }
   get r() { return this.sp.hip * .42 * this.scale; } get run() { return this.sp.stat.run * lerp(.72, 1, this.scale) * (this.speedK || 1); } get walk() { return this.sp.stat.walk * lerp(.6, 1, this.scale); }
-  get power() { return this.sp.stat.bite * this.massK() * (this.biteK || 1); } get reach() { return (this.sp.gait === 'fly' ? 4.2 : this.I.mouth[0]) * this.scale; }
+  get power() { return this.sp.stat.bite * this.massK() * (this.biteK || 1) * (this.furyK || 1); } get reach() { return (this.sp.gait === 'fly' ? 4.2 : this.I.mouth[0]) * this.scale; }
   setLod(l) { if (this.cur === l) return; this.cur = l; this.lod.forEach((m, i) => m.visible = i === l); }
   setScale(s) { const f = this.hp / this.maxHp; this.scale = s; this.maxHp = this.sp.stat.hp * this.massK() * (this.hpK || 1); this.hp = f * this.maxHp; }
   dispose() { this.game.scene.remove(this.g); this.sk.dispose(); }
@@ -56,7 +56,7 @@ export class Creature {
   /** want: desired speed, dir: desired heading (or null) */
   drive(dt, want, dir, turnMul = 1) {
     const w = this.game.world, sp = this.sp; if (this.dead) { this.v = damp(this.v, 0, 4, dt); this.y = damp(this.y, w.height(this.x, this.z), 8, dt); return; }
-    const depth = -w.height(this.x, this.z), hip = sp.hip * this.scale; this.swim = smooth(hip * .45, hip * .8, depth); if (this.fly) this.swim = 0; if (this.swim > .1) want = Math.min(want, lerp(want, this.walk * 1.35, this.swim));
+    const depth = -w.height(this.x, this.z), hip = sp.hip * this.scale; this.swim = smooth(hip * .45, hip * .8, depth); if (this.fly) this.swim = 0; if (this.swim > .1) want = Math.min(want, lerp(want, this.seaborn ? this.run * .85 : this.walk * 1.35, this.swim));
     const acc = want > this.v ? 2.4 : 3.6; this.v = damp(this.v, want, acc * (sp.mass > 5000 ? .6 : 1.1), dt);
     let tr = 0; if (dir !== null && dir !== undefined) { const d = angDelta(this.h, dir), mx = (sp.mass > 20000 ? .55 : sp.mass > 3000 ? 1.35 : 2.9) * lerp(1.25, .85, clamp(this.v / this.run)) * turnMul / Math.sqrt(lerp(.45, 1, this.scale)); tr = clamp(d * 4, -mx, mx); } this.turn = damp(this.turn, tr, 7, dt); this.h += this.turn * dt;
     let nx = this.x + Math.cos(this.h) * this.v * dt, nz = this.z + Math.sin(this.h) * this.v * dt; if (this.kx) { nx += this.kx * dt; nz += this.kz * dt; this.kx *= Math.exp(-4 * dt); this.kz *= Math.exp(-4 * dt); }
@@ -141,7 +141,7 @@ export class Creature {
 
   // ---------- wildlife ----------
   think(dt) {
-    const g = this.game, a = this.ai, sp = this.sp, me = this.power * 2 + this.hp; if (this.dead) return; a.t -= dt; a.scan = (a.scan ?? Math.random()) - dt; const meat = sp.diet === 'meat'; a.fear = Math.max(0, a.fear - dt * .06);
+    const g = this.game, a = this.ai, sp = this.sp, me = this.power * 2 + this.hp; if (this.dead) return; if (this.stun > 0) { this.stun -= dt; a.prey = null; a.threat = null; a.fear *= .9; this.lookY = Math.sin(g.time * 3) * .7; this.lookPt = -.3; this.drive(dt, 0, null); return; } if (this.escort) { this.eat = 0; this.sleep = 0; const L = this.lead, d = L ? Math.hypot(L.x - this.x, L.z - this.z) : 0, k = L ? 2.5 + L.r + this.r : 0; this.lookY = L ? angDelta(this.h, Math.atan2(L.z - this.z, L.x - this.x)) : Math.sin(g.time * .8) * .8; if (!L && Math.random() < dt * .12) g.audio?.voice(this, 'alarm'); this.drive(dt, L && d > k ? Math.min(this.run * 1.25, d > k + 7 ? this.run * 1.25 : Math.max(this.walk * 1.4, L.v)) : 0, L ? Math.atan2(L.z - this.z, L.x - this.x) : null); return; } a.t -= dt; a.scan = (a.scan ?? Math.random()) - dt; const meat = sp.diet === 'meat'; a.fear = Math.max(0, a.fear - dt * .06);
     if (a.scan <= 0) { a.scan = .5 + Math.random() * .5; a.threat = null; let bt = 1e9, bp = 1e9; a.prey = null; for (const c of g.all()) { if (c === this || c.dead) continue; const d = Math.hypot(c.x - this.x, c.z - this.z); if (d > 130) continue; const vis = c.player ? g.stealth : 1, pw = c.power * 2 + c.hp; if (c.sp === sp || (this.ally && (c.player || c.ally))) continue;
         if (c.sp.diet === 'meat' && pw > me * .45 && d < 62 * vis * (c.v > c.walk * 1.4 ? 1.35 : .8) && d < bt && !(c.fly && c.sp.mass < sp.mass * 2)) { if (!(meat && pw < me * 1.25)) { bt = d; a.threat = c; } }
         if (meat && !this.ally && a.hunger > .35 && pw < me * (sp.pack ? 3.2 : 1.6) && !c.fly && d < 95 * vis * (g.isNight ? 1.25 : 1) && d < bp && c.scale * c.sp.hip * 3 > sp.hip * .5) { bp = d; a.prey = c; } } }

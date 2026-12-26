@@ -118,10 +118,10 @@ function toGeo(a, b) {
 
 // ---------- hide shader ----------
 export function hideMaterial(sp, tex, tier, shell = 0) {
-  const c = sp.col, u = { tS: { value: tex.skin }, cBack: { value: new THREE.Vector3(...c.back) }, cBase: { value: new THREE.Vector3(...c.base) }, cBelly: { value: new THREE.Vector3(...c.belly) }, cMark: { value: new THREE.Vector3(...c.mark) }, cAcc: { value: new THREE.Vector3(...c.accent) }, cEye: { value: new THREE.Vector3(...sp.eye) }, uP: { value: new THREE.Vector4(c.pat, c.freq, c.amt, c.scale) }, uQ: { value: new THREE.Vector4(sp.hip, sp.feather || 0, sp.slit, sp.bill || 99) }, uMud: { value: 0 }, uVar: { value: 0 } };
+  const c = sp.col, u = { tS: { value: tex.skin }, cBack: { value: new THREE.Vector3(...c.back) }, cBase: { value: new THREE.Vector3(...c.base) }, cBelly: { value: new THREE.Vector3(...c.belly) }, cMark: { value: new THREE.Vector3(...c.mark) }, cAcc: { value: new THREE.Vector3(...c.accent) }, cEye: { value: new THREE.Vector3(...sp.eye) }, uP: { value: new THREE.Vector4(c.pat, c.freq, c.amt, c.scale) }, uQ: { value: new THREE.Vector4(sp.hip, sp.feather || 0, sp.slit, sp.bill || 99) }, uMud: { value: 0 }, uFx: { value: new THREE.Vector4() }, uVar: { value: 0 } };
   const m = new THREE.MeshStandardMaterial({ roughness: .7, side: sp.gait === 'fly' || sp.wing ? THREE.DoubleSide : THREE.FrontSide }); m.defines = { STANDARD: '', RIMSKIN: sp.feather ? '1.6' : '.8', DETAIL: tier.detail }; if (shell) { m.defines.SHELL = shell.toFixed(3); }
-  patch(m, { u, vp: 'attribute vec4 aT; varying vec4 vT; varying vec3 vR,vRN;', v: [['#include <begin_vertex>', `vec3 transformed=position; vT=aT; vR=position; vRN=normal;${shell ? ` transformed+=normal*SHELL*${(sp.hip * .032).toFixed(4)}*(aT.x<0.5?1.0:0.0)*smoothstep(${(sp.hip * .28).toFixed(3)},${(sp.hip * .6).toFixed(3)},position.y); transformed.x-=SHELL*SHELL*${(sp.hip * .03).toFixed(4)};` : ''}`]],
-    fp: /* glsl */`varying vec4 vT; varying vec3 vR,vRN; uniform sampler2D tS; uniform vec3 cBack,cBase,cBelly,cMark,cAcc,cEye; uniform vec4 uP,uQ; uniform float uMud,uVar; float gRo,gH; vec3 gTr;
+  patch(m, { id: 'hide' + sp.voice + shell + tier.detail, u, vp: 'attribute vec4 aT; varying vec4 vT; varying vec3 vR,vRN;', v: [['#include <begin_vertex>', `vec3 transformed=position; vT=aT; vR=position; vRN=normal;${shell ? ` transformed+=normal*SHELL*${(sp.hip * .032).toFixed(4)}*(aT.x<0.5?1.0:0.0)*smoothstep(${(sp.hip * .28).toFixed(3)},${(sp.hip * .6).toFixed(3)},position.y); transformed.x-=SHELL*SHELL*${(sp.hip * .03).toFixed(4)};` : ''}`]],
+    fp: /* glsl */`varying vec4 vT; varying vec3 vR,vRN; uniform sampler2D tS; uniform vec3 cBack,cBase,cBelly,cMark,cAcc,cEye; uniform vec4 uP,uQ; uniform float uMud,uVar; uniform vec4 uFx; float gRo,gH; vec3 gTr;
      vec4 tri(sampler2D t,vec3 p,vec3 w){ return texture2D(t,p.zy)*w.x+texture2D(t,p.xz)*w.y+texture2D(t,p.xy)*w.z; }
      float hidH(vec3 p,vec3 w){ vec4 a=tri(tS,p,w); return a.r*0.55-a.g*0.20+a.a*0.25; }`,
     f: [['#include <map_fragment>', /* glsl */`
@@ -153,6 +153,8 @@ export function hideMaterial(sp, tex, tier, shell = 0) {
       #ifdef SHELL
         vec2 fu=(tw.y>0.5?p.xz:p.xy)*uP.w*vec2(1.6,4.2); float fz=texture2D(tS,fu).a*0.6+texture2D(tS,fu*2.3).a*0.4; if(mt>0.5||p.y/H<0.36||p.x>${(sp.jawJoint[0] + (sp.skull.at(-1)[0] - sp.jawJoint[0]) * .22).toFixed(3)}||fz<0.40+SHELL*0.26) discard; c*=0.60+0.42*SHELL;
       #endif
+      if(uFx.x>0.01){ float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(ig<uFx.x*0.72) discard; c=mix(c,vec3(.10,.15,.05),uFx.x*0.6); }
+      if(uFx.y>0.01){ float pu_=0.6+0.4*sin(uTime*7.0+p.x*2.0/H); gTr+=vec3(3.2,.55,.12)*uFx.y*pu_*(mt>1.5&&mt<2.5?1.2:(smoothstep(0.62,0.98,sk.g)*0.34+mk*0.05)*(mt>4.5?0.25:1.0)); }
       diffuseColor.rgb=max(c,vec3(0.003));`],
     ['#include <roughnessmap_fragment>', 'float roughnessFactor=gRo;'],
     ['#include <normal_fragment_maps>', `

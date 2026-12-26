@@ -75,7 +75,7 @@ vec2 wUv(vec2 xz){ return ((xz+uWorld.w)/uWorld.z+0.5)/uWorld.y; }`;
 let patchId = 0;
 /** Give a material the shared uniforms plus optional string edits: {v:[[find,replace]..], f:[..], u:{}, vp:'', fp:''} */
 export function patch(mat, o = {}) {
-  const id = 'p' + (patchId++);
+  const id = o.id || 'p' + (patchId++);
   mat.fog = true;
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, G, o.u || {});
