@@ -41,22 +41,24 @@ Learn all nine to claim Primal form. Powers pass down the bloodline, but every n
 
 ## Controls
 
-| Action | Keyboard and mouse | Controller | Touch |
+| Action | Keyboard and mouse | PS5 (Xbox) | Touch |
 | --- | --- | --- | --- |
 | Move | WASD | Left stick | Drag on the left |
 | Look | Mouse | Right stick | Drag on the right |
-| Sprint | Shift | Left trigger | Push the stick past its edge |
-| Attack | Left click or F | Right trigger | Attack |
-| Eat, drink | Hold E | Hold X | Eat |
-| Ability | R or right click | B | Ability |
-| Use power | T, or 1 to 7 | Left bumper | Power button |
+| Sprint | Shift | L2 or L3 | Push the stick past its edge |
+| Attack | Left click or F | R2 or R1 | Attack |
+| Eat, drink, touch | Hold E | Hold Square (X) | Green button |
+| Ability | R or right click | Circle (B) | Ability |
+| Use power | T, or 1 to 7 | L1 | Power button |
 | Swap power | G | D-pad left | Swap |
-| Jump, flap | Space | A | Jump |
-| Scent | Q | Y | Scent |
-| Sneak | C | Right stick press | Sneak |
+| Jump, flap | Space | Cross (A) | Jump |
+| Scent | Q | Triangle (Y) | Scent |
+| Sneak | C | R3 or D-pad down | Sneak |
 | Rest | Z or X | D-pad up | Rest |
 | Build nest | N | D-pad right | Build nest |
-| Map, menu | M or Esc | Start | Menu |
+| Map, menu | M or Esc | Touchpad or Options | Menu |
+
+Controllers work over Bluetooth or USB. Connect yours, open the game, click once so the browser allows sound, then press any button. Every menu works from the controller, and vibration can be turned off in Settings.
 
 ## Install it as an app
 
