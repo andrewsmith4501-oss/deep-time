@@ -69,8 +69,8 @@ function mesh(sp, sh, mul) {
     for (const [d, u, p] of cand) { const bl = Math.max(p.k * .9, ref * .012), w = Math.pow(clamp(1 - (d - dm) / bl), 2); if (w <= 0) continue; ac += p.accent * w; acw += w; const J = p.joints, sfx = q => q + (p.mirror ? side : ''); let j = 0; while (j < J.length - 1 && u >= J[j + 1][1]) j++; const put = (q, c) => { if (q === null || c <= 0) return; const m = bi[sfx(q)] ?? bi[q]; acc[m] = (acc[m] || 0) + c * w; };
       const s0 = J[j][1], s1 = j < J.length - 1 ? J[j + 1][1] : p.n + 1; let t = 1; const hw = j > 0 ? Math.min(s1 - s0, Math.max(.5, s0 - Math.max(0, J[j - 1][1]))) * .42 : .001, hw2 = j < J.length - 1 ? Math.min(s1 - s0, 1) * .42 : 0; if (j > 0 && u < s0 + hw) { t = .5 + .5 * smooth(0, 1, (u - s0) / hw); put(J[j - 1][0], 1 - t); } else if (hw2 && u > s1 - hw2) { t = .5 + .5 * smooth(0, 1, (s1 - u) / hw2); put(J[j + 1][0], 1 - t); } put(J[j][0], t); }
     const top = Object.entries(acc).sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((s, q) => s + q[1], 0) || 1; top.forEach((q, i) => { SI[v * 4 + i] = +q[0]; SW[v * 4 + i] = q[1] / sum; });
-    if (x > sp.jawJoint[0] - .02 * ref) { const f = (x - sp.jawJoint[0]) / (sp.skull.at(-1)[0] - sp.jawJoint[0]), my = lerp(sp.jawJoint[1], (sp.skull.at(-1)[1] - sp.skull.at(-1)[3] + sp.jaw.at(-1)[1] + sp.jaw.at(-1)[3]) / 2, f), isJ = (acc[bi.jaw] || 0) / sum > .5; if (f > .02 && (isJ ? gy > .35 : gy < -.45) && az < lerp(sp.jaw[0][4], sp.jaw.at(-1)[4], f) * .74 && Math.abs(y - my) < ref * (.02 + .09 * f)) mouth = 1; }
-    A[v * 4] = mouth ? 3 : 0; A[v * 4 + 1] = mouth ? ao * .75 : ao; A[v * 4 + 2] = acw ? clamp(ac / acw) : 0; A[v * 4 + 3] = 0;
+    if (x > sp.jawJoint[0] - .02 * ref) { const f = (x - sp.jawJoint[0]) / (sp.skull.at(-1)[0] - sp.jawJoint[0]), my = lerp(sp.jawJoint[1], (sp.skull.at(-1)[1] - sp.skull.at(-1)[3] + sp.jaw.at(-1)[1] + sp.jaw.at(-1)[3]) / 2, f), isJ = (acc[bi.jaw] || 0) / sum > .5; const wd = lerp(sp.jaw[0][4], sp.jaw.at(-1)[4], f); mouth = smooth(0, .05, f) * smooth(.15, .6, isJ ? gy : -gy) * smooth(.98, .70, az / wd) * smooth(1.25, .85, Math.abs(y - my) / (ref * (.02 + .09 * f))); }
+    A[v * 4] = 0; A[v * 4 + 1] = ao * lerp(1, .7, mouth); A[v * 4 + 2] = acw ? clamp(ac / acw) : 0; A[v * 4 + 3] = mouth;
   }
   return { P, I, N: Nn, SI, SW, A };
 }
@@ -95,7 +95,7 @@ function details(sp, sh, lod) {
   claws(sp.hind, sp.toe, 'hToe'); if (sp.fore) claws(sp.fore, sp.ftoe, 'fToe');
   if (sp.arm && sp.gait === 'biped' && sp.claws) { const e = sp.arm.s.at(-1), c = sp.claws * .7; mir(s => { for (const q of [-1, 1]) horn([[e[0] - c * .2, e[1], s * (e[2] + q * e[4] * .6), e[4] * .55], [e[0] + c * .5, e[1] - c * .2, s * (e[2] + q * e[4] * .9), e[4] * .4], [e[0] + c * .8, e[1] - c * .8, s * (e[2] + q * e[4]), .002]], 5, 1, { [bi[(e[5] || 'aHa') + (s > 0 ? 'R' : 'L')]]: 1 }); }); }
   for (const h of sp.horns || []) { const one = h[0][2] === 0; for (const s of one ? [1] : [1, -1]) { const e = expand(h.map(q => [q[0], q[1], q[2], q[3], q[3]])), pts = e.map(q => [q[0], q[1], q[2] * s, q[13]]); pts.push([...h.at(-1).slice(0, 2), h.at(-1)[2] * s, h.at(-1)[3]]); horn(pts, lod > 1 ? 5 : 10, 1, { [bi.head]: 1 }, .15); } }
-  if (sp.beak) { const a = sp.skull.at(-2), b = sp.skull.at(-1), j = sp.jaw.at(-1); const m = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), 0, 0]; const u = m(a, b, .45); horn([[u[0], u[1], 0, lerp(a[4], b[4], .45) * .9], [b[0] - .01 * sp.hip, b[1] - .005 * sp.hip, 0, b[4] * 1.35], [b[0] + b[3] * .75, b[1] - b[3] * .9, 0, b[4] * .5]], 9, 1, { [bi.head]: 1 }, .7); horn([[j[0] - j[3] * 1.4, j[1], 0, j[4] * .85], [j[0] + j[3] * .5, j[1] + j[3] * .1, 0, j[4] * .8], [j[0] + j[3] * 1.3, j[1] + j[3] * .7, 0, j[4] * .2]], 9, 1, { [bi.jaw]: 1 }, .7); }
+  if (sp.beak === 'mesh') { const a = sp.skull.at(-2), b = sp.skull.at(-1), j = sp.jaw.at(-1); const m = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), 0, 0]; const u = m(a, b, .45); horn([[u[0], u[1], 0, lerp(a[4], b[4], .45) * .9], [b[0] - .01 * sp.hip, b[1] - .005 * sp.hip, 0, b[4] * 1.35], [b[0] + b[3] * .75, b[1] - b[3] * .9, 0, b[4] * .5]], 9, 1, { [bi.head]: 1 }, .7); horn([[j[0] - j[3] * 1.4, j[1], 0, j[4] * .85], [j[0] + j[3] * .5, j[1] + j[3] * .1, 0, j[4] * .8], [j[0] + j[3] * 1.3, j[1] + j[3] * .7, 0, j[4] * .2]], 9, 1, { [bi.jaw]: 1 }, .7); }
   if (sp.frill) { const e = sp.extra[0], c = Math.cos(e.rot), sn = Math.sin(e.rot), n = 19; for (let i = 0; i < n; i++) { const a = lerp(-.62, Math.PI + .62, i / (n - 1)), y = Math.sin(a) * e.r[1], z = Math.cos(a) * e.r[2], X = e.e[0] - sn * y, Y = e.e[1] + c * y, d = [-sn * Math.sin(a), c * Math.sin(a), Math.cos(a)]; horn([[X - d[0] * .08, Y - d[1] * .08, z - d[2] * .08, .115], [X + d[0] * .06, Y + d[1] * .06, z + d[2] * .06, .085], [X + d[0] * .17, Y + d[1] * .17, z + d[2] * .17, .015]], 6, 1, { [bi.head]: 1 }, .4); } }
   // dorsal scutes
   if (sp.ridge && lod < 2) { const R = sp.ridge, x0 = sp.tail.at(-2)[0], x1 = sp.front.at(-2)[0]; for (let i = 0; i < R.n; i++) { const x = lerp(x0, x1, i / (R.n - 1)), t = surf(x, sp.hip * 4, 0, 0, -1, 0, sp.hip * 5); if (t < 0) continue; const y = sp.hip * 4 - t, h = R.h * (.55 + .6 * Math.sin(i / (R.n - 1) * 3.1)) * (.85 + r() * .3); horn([[x, y - h * .4, 0, h * .55], [x - h * .15, y + h * .35, 0, h * .3], [x - h * .5, y + h, 0, h * .04]], 5, 4, wt(x, y, 0), .55); } }
@@ -118,14 +118,14 @@ function toGeo(a, b) {
 
 // ---------- hide shader ----------
 export function hideMaterial(sp, tex, tier, shell = 0) {
-  const c = sp.col, u = { tS: { value: tex.skin }, cBack: { value: new THREE.Vector3(...c.back) }, cBase: { value: new THREE.Vector3(...c.base) }, cBelly: { value: new THREE.Vector3(...c.belly) }, cMark: { value: new THREE.Vector3(...c.mark) }, cAcc: { value: new THREE.Vector3(...c.accent) }, cEye: { value: new THREE.Vector3(...sp.eye) }, uP: { value: new THREE.Vector4(c.pat, c.freq, c.amt, c.scale) }, uQ: { value: new THREE.Vector4(sp.hip, sp.feather || 0, sp.slit, sp.bill || 99) }, uMud: { value: 0 }, uFx: { value: new THREE.Vector4() }, uVar: { value: 0 } };
+  const c = sp.col, u = { tS: { value: tex.skin }, cBack: { value: new THREE.Vector3(...c.back) }, cBase: { value: new THREE.Vector3(...c.base) }, cBelly: { value: new THREE.Vector3(...c.belly) }, cMark: { value: new THREE.Vector3(...c.mark) }, cAcc: { value: new THREE.Vector3(...c.accent) }, cEye: { value: new THREE.Vector3(...sp.eye) }, uP: { value: new THREE.Vector4(c.pat, c.freq, c.amt, c.scale) }, uQ: { value: new THREE.Vector4(sp.hip, sp.feather || 0, sp.slit, sp.bill || (sp.beak ? lerp(sp.skull.at(-2)[0], sp.skull.at(-1)[0], .30) : 99)) }, uBill: { value: sp.skull.at(-1)[0] }, uMud: { value: 0 }, uFx: { value: new THREE.Vector4() }, uVar: { value: 0 } };
   const m = new THREE.MeshStandardMaterial({ roughness: .7, side: sp.gait === 'fly' || sp.wing ? THREE.DoubleSide : THREE.FrontSide }); m.defines = { STANDARD: '', RIMSKIN: sp.feather ? '1.6' : '.8', DETAIL: tier.detail }; if (shell) { m.defines.SHELL = shell.toFixed(3); }
   patch(m, { id: 'hide' + sp.voice + shell + tier.detail, u, vp: 'attribute vec4 aT; varying vec4 vT; varying vec3 vR,vRN;', v: [['#include <begin_vertex>', `vec3 transformed=position; vT=aT; vR=position; vRN=normal;${shell ? ` transformed+=normal*SHELL*${(sp.hip * .032).toFixed(4)}*(aT.x<0.5?1.0:0.0)*smoothstep(${(sp.hip * .28).toFixed(3)},${(sp.hip * .6).toFixed(3)},position.y); transformed.x-=SHELL*SHELL*${(sp.hip * .03).toFixed(4)};` : ''}`]],
-    fp: /* glsl */`varying vec4 vT; varying vec3 vR,vRN; uniform sampler2D tS; uniform vec3 cBack,cBase,cBelly,cMark,cAcc,cEye; uniform vec4 uP,uQ; uniform float uMud,uVar; uniform vec4 uFx; float gRo,gH; vec3 gTr;
+    fp: /* glsl */`varying vec4 vT; varying vec3 vR,vRN; uniform sampler2D tS; uniform vec3 cBack,cBase,cBelly,cMark,cAcc,cEye; uniform vec4 uP,uQ; uniform float uMud,uVar; uniform vec4 uFx; uniform float uBill; float gSp,gBk; float gRo,gH; vec3 gTr;
      vec4 tri(sampler2D t,vec3 p,vec3 w){ return texture2D(t,p.zy)*w.x+texture2D(t,p.xz)*w.y+texture2D(t,p.xy)*w.z; }
      float hidH(vec3 p,vec3 w){ vec4 a=tri(tS,p,w); return a.r*0.55-a.g*0.20+a.a*0.25; }`,
     f: [['#include <map_fragment>', /* glsl */`
-      float mt=floor(vT.x+0.5); vec3 rn=normalize(vRN); vec3 tw=pow(abs(rn),vec3(4.0)); tw/=tw.x+tw.y+tw.z; float H=uQ.x; vec3 p=vR; gH=0.0; gTr=vec3(0.0);
+      float mt=floor(vT.x+0.5); vec3 rn=normalize(vRN); vec3 tw=pow(abs(rn),vec3(4.0)); tw/=tw.x+tw.y+tw.z; float H=uQ.x; vec3 p=vR; gH=0.0; gTr=vec3(0.0); gSp=1.0; gBk=0.0;
       float n1=tri(uNoise,p*uP.y*0.09+uVar,tw).r, n2=tri(uNoise,p*uP.y*0.31+uVar*3.0,tw).g; vec4 sk=tri(tS,p*uP.w,tw);
       float up=rn.y*0.5+0.5; float hh=clamp((p.y/H-0.55)*1.1,0.0,1.4); float bk=smoothstep(0.52,0.98,up+(n1-0.5)*0.5)*smoothstep(0.25,0.7,hh); float bl=smoothstep(0.50,0.12,up+(n1-0.5)*0.25);
       vec3 c=mix(cBase,cBack,bk*0.9); c=mix(c,cBelly,bl*0.85); float mk;
@@ -134,17 +134,18 @@ export function hideMaterial(sp, tex, tier, shell = 0) {
       else { mk=smoothstep(0.30,0.16,tri(uNoise,p*uP.y*0.13,tw).a)*smoothstep(0.35,0.6,up); }
       c=mix(c,cMark,mk*uP.z*(1.0-bl*0.8)); c=mix(c,cAcc*(0.55+0.9*n2),smoothstep(0.25,0.85,vT.z)*(uP.x>0.5&&uP.x<1.5?0.75-0.45*mk:0.85)*(mt<0.5?1.0:0.0));
       float leg=smoothstep(0.42,0.10,p.y/H); c=mix(c,cBack*0.85,leg*0.55);
-      gRo=0.74-sk.r*0.16;
+      gRo=0.82-sk.r*0.12;
       #if DETAIL==1
         c*=0.82+0.30*sk.r-0.12*sk.g+0.12*(sk.b-0.5);
       #else
         c*=0.92;
       #endif
       if(uQ.y>0.0&&mt<0.5){ float st=texture2D(tS,vec2(p.x*0.55*uP.w,(abs(p.z)>p.y*0.0+0.0?p.y+p.z*rn.y:p.y)*3.2*uP.w)).a; float fe=uQ.y*smoothstep(0.22,0.5,p.y/H)*(p.x>uQ.w?0.0:1.0); c=mix(c,c*(0.55+1.0*st)*1.15,fe); gRo=mix(gRo,0.92,fe); }
-      if(p.x>uQ.w&&mt<0.5){ c=mix(vec3(.52,.36,.17),vec3(.20,.12,.08),smoothstep(3.3,4.8,p.x)); gRo=0.42; }
-      if(mt>0.5&&mt<1.5){ c=mix(vec3(.115,.085,.060),vec3(.60,.53,.40),mix(smoothstep(0.0,0.55,vT.w),0.1,step(0.3,vT.z)))*(0.8+0.35*n2); gRo=0.38; }
+      if(mt<0.5&&uQ.w<90.0){ float bl_=uBill-uQ.w; gBk=smoothstep(-0.22,0.12,(p.x-uQ.w)/bl_+(n2-0.5)*0.30); float st=texture2D(tS,vec2(p.x*0.35,p.y*2.6+p.z*1.7)*uP.w).a; vec3 kb=mix(vec3(.36,.27,.17),vec3(.12,.085,.06),smoothstep(0.0,1.0,(p.x-uQ.w)/bl_))*(0.62+0.75*st); if(uQ.y>0.0) kb=mix(vec3(.52,.36,.17),vec3(.20,.12,.08),smoothstep(3.3,4.8,p.x))*(0.7+0.6*st); c=mix(c,kb,gBk); gRo=mix(gRo,0.68,gBk); gSp=mix(1.0,0.55,gBk); }
+      if(mt<0.5&&vT.w>0.01){ vec3 mc=mix(vec3(.20,.055,.05),vec3(.33,.11,.10),n2)*(0.75+0.4*sk.a); c=mix(c,mc,vT.w); gRo=mix(gRo,0.80,vT.w); gSp*=mix(1.0,0.22,vT.w); }
+      if(mt>0.5&&mt<1.5){ c=mix(vec3(.115,.085,.060),vec3(.60,.53,.40),mix(smoothstep(0.0,0.55,vT.w),0.1,step(0.3,vT.z)))*(0.8+0.35*n2); float gn=texture2D(tS,vec2(vT.w*0.30,atan(rn.z,rn.y)*0.55)).a; if(vT.z>0.1) c*=0.70+0.62*gn; else c*=vec3(1.0,.95,.83); gRo=vT.z>0.1?0.72:0.58; gSp=0.5; }
       else if(mt>1.5&&mt<2.5){ float r=vT.z; float an=vT.w; vec2 q=vec2(cos(an),sin(an))*r; float pu=uQ.z>0.5?length(q*vec2(2.6,1.0)):length(q)*1.35; float fi=0.72+0.5*fract(sin(floor(an*22.0)*12.98)*437.5); c=cEye*fi*mix(1.0,0.45,smoothstep(0.35,0.72,r)); c=mix(c,vec3(.004),smoothstep(0.52,0.46,pu)); c=mix(c,vec3(.02,.012,.01),smoothstep(0.70,0.78,r)); gRo=0.07; gTr=cEye*0.10*smoothstep(0.75,0.6,r)*smoothstep(0.46,0.6,pu)*(1.0+uNight*6.0); }
-      else if(mt>2.5&&mt<3.5){ c=vec3(.36,.105,.095)*(0.6+0.5*n2); gRo=0.30; }
+      else if(mt>2.5&&mt<3.5){ c=vec3(.31,.105,.095)*(0.6+0.5*n2)*mix(0.45,1.0,smoothstep(0.0,0.7,vT.w)); gRo=0.82; gSp=0.18; }
       else if(mt>3.5&&mt<4.5){ c=mix(cBack,cBase*1.35,vT.w)*(0.75+0.5*n2); gRo=0.62; }
       else if(mt>4.5&&mt<5.5){ float bar=smoothstep(0.35,0.65,sin(vT.w*17.0)*0.5+0.5); c=mix(cBase*1.1,cMark,bar*0.75); c=mix(c,cAcc,vT.z*smoothstep(0.35,0.95,vT.w)*0.9); c*=0.75+0.35*sin(vT.w*140.0)*0.3; gRo=0.6; }
       else if(mt>5.5){ float ve=smoothstep(0.55,0.85,texture2D(tS,vec2(vT.z*3.0,vT.w*0.8)).g); c=mix(cBase*1.25,cBack*1.3,smoothstep(0.55,1.0,vT.z)+0.25*n2)*(1.0-0.35*ve); c=mix(c,cMark,smoothstep(0.80,0.98,vT.w)*0.6); gRo=0.62; gTr=vec3(1.0,.42,.22)*0.0; }
@@ -159,9 +160,9 @@ export function hideMaterial(sp, tex, tier, shell = 0) {
     ['#include <roughnessmap_fragment>', 'float roughnessFactor=gRo;'],
     ['#include <normal_fragment_maps>', `
       #if DETAIL==1
-      if(mt<0.5||mt>3.5){ vec3 q=p*uP.w; float e0=hidH(q,tw); vec3 dx=dFdx(q),dy=dFdy(q); float amp=${(0.075).toFixed(3)}/uP.w*(uQ.y>0.0?0.35:1.0)*(mt>4.5?0.0:1.0); vec2 dH=vec2(hidH(q+dx,tw)-e0,hidH(q+dy,tw)-e0)*amp; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); vec3 R1=cross(sy,normal),R2=cross(normal,sx); float dt=dot(sx,R1)*faceDirection; vec3 gr=sign(dt)*(dH.x*R1+dH.y*R2); float fd=smoothstep(90.0,20.0,length(vViewPosition)); normal=normalize(mix(normal,normalize(abs(dt)*normal-gr*0.55),fd)); }
+      if(mt<0.5||mt>3.5){ vec3 q=p*uP.w; float e0=hidH(q,tw); vec3 dx=dFdx(q),dy=dFdy(q); float amp=${(0.075).toFixed(3)}/uP.w*(uQ.y>0.0?0.35:1.0)*(mt>4.5?0.0:1.0)*(1.0-0.85*gBk)*(mt<0.5?1.0-0.75*vT.w:1.0); vec2 dH=vec2(hidH(q+dx,tw)-e0,hidH(q+dy,tw)-e0)*amp; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); vec3 R1=cross(sy,normal),R2=cross(normal,sx); float dt=dot(sx,R1)*faceDirection; vec3 gr=sign(dt)*(dH.x*R1+dH.y*R2); float fd=smoothstep(90.0,20.0,length(vViewPosition)); normal=normalize(mix(normal,normalize(abs(dt)*normal-gr*0.55),fd)); }
       #endif`],
-    ['#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vT.y*1.35; reflectedLight.directDiffuse*=mix(1.0,vT.y,0.5); reflectedLight.directSpecular*=vT.y; if(mt>5.5){ reflectedLight.directDiffuse+=uSunCol*diffuseColor.rgb*vec3(1.0,.55,.35)*0.10*max(dot(-normalize(vViewPosition),(viewMatrix*vec4(uSunDir,0.0)).xyz),0.0); }'],
+    ['#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vT.y*1.35; reflectedLight.directDiffuse*=mix(1.0,vT.y,0.5); reflectedLight.directSpecular*=vT.y*gSp; reflectedLight.indirectSpecular*=vT.y*gSp; if(mt>5.5){ reflectedLight.directDiffuse+=uSunCol*diffuseColor.rgb*vec3(1.0,.55,.35)*0.10*max(dot(-normalize(vViewPosition),(viewMatrix*vec4(uSunDir,0.0)).xyz),0.0); }'],
     ['#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gTr;']] });
   m.userData.u = u; return m;
 }
