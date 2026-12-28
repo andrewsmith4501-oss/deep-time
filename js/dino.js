@@ -213,7 +213,7 @@ export function hideMaterial(sp, tex, tier, shell = 0) {
       #ifdef SHELL
         vec2 fu=(tw.y>0.5?p.xz:p.xy)*uP.w*vec2(1.6,4.2); float fz=texture2D(tS,fu).a*0.6+texture2D(tS,fu*2.3).a*0.4; if(mt>0.5||p.y/H<0.36||p.x>${(sp.jawJoint[0] + (sp.skull.at(-1)[0] - sp.jawJoint[0]) * .22).toFixed(3)}||fz<0.40+SHELL*0.26) discard; c*=0.60+0.42*SHELL;
       #endif
-      if(uFx.x>0.01){ float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(ig<uFx.x*0.72) discard; c=mix(c,vec3(.10,.15,.05),uFx.x*0.6); }
+      if(uFx.x>0.01){ float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFrm*5.588238,vec2(0.06711056,0.00583715)))); if(ig<uFx.x*0.72) discard; c=mix(c,vec3(.10,.15,.05),uFx.x*0.6); }
       if(uFx.y>0.01){ float pu_=0.6+0.4*sin(uTime*7.0+p.x*2.0/H); gTr+=vec3(3.2,.55,.12)*uFx.y*pu_*(mt>1.5&&mt<2.5?1.2:(smoothstep(0.62,0.98,sk.g)*0.34+mk*0.05)*(mt>4.5?0.25:1.0)); }
       diffuseColor.rgb=max(c,vec3(0.003));`],
     ['#include <roughnessmap_fragment>', 'float roughnessFactor=gRo;'],
