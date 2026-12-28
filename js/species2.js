@@ -25,7 +25,7 @@ export function extend(S) {
     name: 'Allosaurus', short: 'Allosaurus', len: 8.7, mass: 2100, blurb: 'The hatchet hunter. Swings its open jaws like an axe and hunts with a partner.', pack: 1, abil: 'bite', ability: 'Hatchet bite',
     stat: { hp: 620, bite: 110, walk: 2.8, run: 12.0, stam: 100, cd: .85, hunger: 1.05 }, bars: [3, 4, 4], col: { back: [.075, .068, .058], base: [.215, .185, .140], belly: [.47, .42, .33], mark: [.035, .036, .040], accent: [.50, .10, .05], pat: 0, freq: 1.25, amt: .8 }, eye: [.95, .7, .12], pop: { w: .55, c: [1, 2], cap: 2, open: 1.3 } });
 
-  add('carno', 'rex', .68, s => { head(s, .98, .74, 1.10, .92); fat(s.front, .86, .80); fat(s.tail, 1.0, 1.05, 1, 3); armScale(s, .55, .7); legs(s, 1.06); s.horns = [[[4.20, 5.42, .17, .12], [4.24, 5.60, .33, .09], [4.32, 5.74, .47, .012]]]; s.extra[0].r = [.18, .10, .08]; s.extra[1] = { e: [4.55, 5.14, 0], r: [.2, .05, .07], rot: -.2, bone: 'head', k: .05, accent: .4 }; s.ridge = { n: 60, h: .07 }; }, {
+  add('carno', 'rex', .68, s => { head(s, .98, .74, 1.10, .92); fat(s.front, .86, .80); fat(s.tail, 1.0, 1.05, 1, 3); armScale(s, .55, .7); legs(s, 1.06); s.eyeAt[3] *= .74; s.horns = [[[4.20, 5.42, .17, .12], [4.24, 5.60, .33, .09], [4.32, 5.74, .47, .012]]]; s.extra[0].r = [.18, .10, .08]; s.extra[1] = { e: [4.55, 5.14, 0], r: [.2, .05, .07], rot: -.2, bone: 'head', k: .05, accent: .4 }; s.ridge = { n: 60, h: .07 }; }, {
     name: 'Carnotaurus', short: 'Carnotaurus', len: 8.2, mass: 1600, blurb: 'The meat-eating bull. Horned, tiny-armed and the fastest big hunter in the valley.', abil: 'ram', ability: 'Bull rush', ram: 1,
     stat: { hp: 560, bite: 92, walk: 2.8, run: 13.6, stam: 95, cd: .8, hunger: 1.05 }, bars: [3, 3, 5], col: { back: [.13, .045, .030], base: [.30, .115, .070], belly: [.50, .36, .26], mark: [.060, .026, .022], accent: [.20, .12, .08], pat: 1, freq: 1.4, amt: .6 }, eye: [.9, .8, .2], pop: { w: .5, c: [1, 1], cap: 2, open: 1.5 } });
 
@@ -43,7 +43,7 @@ export function extend(S) {
 
   add('compy', 'raptor', .27, s => { plain(s); s.feather = .6; head(s, 1.12, .92, 1.0, 1.0); s.teeth = { n: 8, len: .03, w: .009 }; s.claws = .05; }, {
     name: 'Compsognathus', short: 'Compy', len: 1.3, mass: 4, hard: 1, blurb: 'Knee-high to nobody. Alone you are a snack, but four friends make you a problem.', pack: 4, abil: 'dash', ability: 'Scatter',
-    stat: { hp: 70, bite: 13, walk: 1.7, run: 12.6, stam: 150, cd: .38, hunger: .6 }, bars: [1, 1, 5], col: { back: [.050, .070, .030], base: [.160, .205, .070], belly: [.55, .52, .36], mark: [.030, .040, .022], accent: [.45, .30, .05], pat: 0, amt: .7 }, eye: [.95, .8, .2], pop: { w: .9, c: [4, 6], cap: 8, forest: 1.7, small: 1.5 } });
+    stat: { hp: 70, bite: 13, walk: 1.7, run: 12.6, stam: 150, cd: .38, hunger: .6 }, bars: [1, 1, 5], col: { back: [.062, .064, .036], base: [.190, .190, .100], belly: [.55, .52, .36], mark: [.030, .040, .022], accent: [.45, .30, .05], pat: 0, amt: .7 }, eye: [.95, .8, .2], pop: { w: .9, c: [4, 6], cap: 8, forest: 1.7, small: 1.5 } });
 
   add('ovi', 'raptor', .66, s => { s.hind.toes = 'bird'; head(s, 1.05, .66, 1.18, 1.05); delete s.teeth; s.beak = 1; s.extra.push({ e: [1.70, 2.62, 0], r: [.115, .125, .026], rot: -.15, bone: 'head', k: .03, accent: 1 }); s.claws = .05; tail(s, .92, 1.1); }, {
     name: 'Oviraptor', short: 'Oviraptor', len: 3.4, mass: 60, blurb: 'Crested, clever and quick. Slips into dens where nothing big can follow.', abil: 'pounce', ability: 'Pounce', pack: 1,

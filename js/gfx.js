@@ -170,13 +170,16 @@ export function makeGroundTextures(renderer, size) {
   // reptile skin: r = height of scales, g = big wrinkles, b = cell id, a = fine noise
   const skinRT = mk2(size);
   fsPass(renderer, fsMat(TILE + `void main(){ vec2 w=vUv+0.012*vec2(fb(vUv,6.0),fb(vUv+0.4,6.0)); vec3 v=vo(w,26.0),s=vo(w+0.1,70.0); float big=smoothstep(0.02,0.42,v.y-v.x),sm=smoothstep(0.0,0.4,s.y-s.x); float m=smoothstep(0.42,0.58,fb(vUv+0.6,4.0)); float h=mix(sm*0.6,big*0.8+sm*0.2,m*0.8); float wr=1.0-abs(2.0*fb(vec2(vUv.x,vUv.y)+0.3,5.0)-1.0); gl_FragColor=vec4(h,pow(wr,4.0),mix(s.z,v.z,m),fb(vUv,16.0)); }`), skinRT);
+  // finer hide: r = height of a pebbled basement of small scales with scattered larger ones, g = the larger ones, b = scale id, a = pores
+  const skin2 = mk2(size); skin2.texture.anisotropy = 8;
+  fsPass(renderer, fsMat(TILE + `void main(){ vec2 w=vUv+0.008*vec2(fb(vUv,8.0),fb(vUv+0.4,8.0)); vec3 A=vo(w,28.0),B=vo(w+0.13,74.0),C=vo(w+0.31,148.0); float se=smoothstep(0.40,0.62,fb(vUv+0.6,3.0)); float mB=smoothstep(0.0,0.24,B.y-B.x),mC=smoothstep(0.02,0.36,C.y-C.x); float ba=mix(mC*0.50,mB*0.62*(1.0-0.3*B.x)+mC*0.12,se); float f=step(0.80,A.z),rr=A.x*(1.0+0.7*fract(A.z*37.0)); float di=smoothstep(0.34,0.24,rr)*f,ri=smoothstep(0.42,0.33,rr)*(1.0-di)*f; float h=mix(ba,1.0-rr*0.9,di)*(1.0-ri*0.8); gl_FragColor=vec4(h,di,mix(mix(C.z,B.z,se),fract(A.z*17.0),di),fb(vUv,44.0)); }`), skin2);
   // water ripples: height + normal
   const wavH = mk2(512), wav = mk2(512);
   fsPass(renderer, fsMat(TILE + 'void main(){ vec2 u=vUv; float a=1.0-abs(2.0*fb(u+0.05*fb(u,4.0),6.0)-1.0), b=fb(u+0.3,10.0); gl_FragColor=vec4(a*0.6+b*0.4); }'), wavH);
   fsPass(renderer, fsMat('uniform sampler2D t; void main(){ float p=1.0/512.0; float x=texture2D(t,vUv+vec2(p,0)).r-texture2D(t,vUv-vec2(p,0)).r,y=texture2D(t,vUv+vec2(0,p)).r-texture2D(t,vUv-vec2(0,p)).r; gl_FragColor=vec4(vec2(x,y)*5.0+0.5,texture2D(t,vUv).r,1.0); }', { t: { value: wavH.texture } }), wav);
   renderer.setRenderTarget(null);
   G.uNoise.value = noiseRT.texture;
-  return { albedo: A.texture, normal: B.texture, noise: noiseRT.texture, skin: skinRT.texture, waves: wav.texture };
+  return { albedo: A.texture, normal: B.texture, noise: noiseRT.texture, skin: skinRT.texture, skin2: skin2.texture, waves: wav.texture };
 }
 
 // ---------- sky ----------
