@@ -1,6 +1,6 @@
 // Places to hide: fern thickets, hollow redwood logs and rock dens. Handles where they stand, how they look and who fits inside.
 import * as THREE from 'three';
-import { clamp, lerp, rng, noise, fbm } from './util.js';
+import { clamp, lerp, smooth, rng, noise, fbm } from './util.js';
 import { B, L, CLEAR3 } from './flora.js';
 import { HALF } from './world.js';
 
@@ -58,6 +58,12 @@ export class Cover {
   /** height of an animal's back, the measure for what fits where */
   static size(c) { return c.sp.hip * c.scale; }
   /** keeps bodies out of rock and wood, and notes who is inside; returns the shelter the animal is in */
+  /** How high the camera has to be to clear logs, dens and boulders at this spot, eased in from a few metres away. */
+  over(x, z, y, skip) {
+    let o = -1e9; for (const [, s] of this.near(x, z, 16)) { if (s.k === 'thicket' || s === skip) continue; const ca = Math.cos(s.a), sa = Math.sin(s.a), dx = x - s.x, dz = z - s.z, u = Math.abs(dx * ca + dz * sa), v = Math.abs(-dx * sa + dz * ca); const d = s.k === 'den' ? Math.hypot(u, v) - 4.9 * s.s : Math.max(u - s.L, v - s.R * 1.05), H = s.k === 'den' ? s.y + 4.7 * s.s : s.y + s.R * 2.1; if (d < 2.2) o = Math.max(o, lerp(H + .9, y - .01, smooth(0, 2.2, d))); }
+    const g = this.flora?.rockGrid; if (g) { const ci = Math.floor(x / 40), cj = Math.floor(z / 40); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of g.get((ci + i) + ',' + (cj + j)) || []) { const d = Math.hypot(x - q[0], z - q[1]) - q[2] * .95; if (d < 1.6 && q[3] < y + 6) o = Math.max(o, lerp(q[3] + .7, y - .01, smooth(0, 1.6, d))); } }
+    return o;
+  }
   solve(c) {
     const h = Cover.size(c), r = c.r * .8; let inn = null;
     for (const [d, s] of this.near(c.x, c.z, 14 + r)) {

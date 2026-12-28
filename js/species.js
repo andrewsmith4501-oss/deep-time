@@ -7,14 +7,14 @@ export const SPECIES = {
     blurb: 'Apex predator. Crushing bite, a roar that scatters herds, and an appetite to match.',
     stat: { hp: 1000, bite: 190, walk: 3.0, run: 10.5, stam: 90, cd: 1.15, hunger: 1.15 }, bars: [5, 5, 3], ability: 'Roar',
     fine: .042, step: .095, k: .22,
-    col: { back: [.105, .070, .045], base: [.235, .155, .095], belly: [.46, .37, .26], mark: [.045, .030, .024], accent: [.42, .12, .05], pat: 0, freq: .95, amt: .75, scale: .85 }, eye: [.95, .52, .08], slit: 1,
-    front: [[0, 3.35, 0, .92, .62, 'pelvis'], [.9, 3.24, 0, 1.12, .84, 'spine1'], [1.8, 3.28, 0, 1.10, .90, 'chest'], [2.55, 3.56, 0, .90, .70], [3.05, 3.95, 0, .70, .52, 'neck1'], [3.42, 4.36, 0, .60, .46, 'neck2'], [3.78, 4.66, 0, .50, .43]],
-    tail: [[0, 3.35, 0, .92, .62], [-1, 3.36, 0, .76, .5, 'tail1'], [-2.1, 3.32, 0, .58, .4, 'tail2'], [-3.2, 3.28, 0, .43, .30, 'tail3'], [-4.4, 3.26, 0, .29, .21, 'tail4'], [-5.6, 3.3, 0, .17, .13, 'tail5'], [-7, 3.42, 0, .05, .045]],
-    head: [3.74, 4.66], skull: [[3.72, 4.72, 0, .37, .37], [4.05, 4.84, 0, .41, .43], [4.42, 4.86, 0, .33, .29], [4.82, 4.79, 0, .265, .215], [5.15, 4.70, 0, .215, .18], [5.32, 4.64, 0, .15, .14]],
-    jaw: [[3.92, 4.40, 0, .19, .30], [4.35, 4.16, 0, .165, .21], [4.78, 3.98, 0, .13, .15], [5.12, 3.87, 0, .11, .12]], jawJoint: [3.86, 4.50], open: .40,
-    extra: [{ e: [4.30, 5.10, .20], r: [.22, .085, .085], rot: -.12, bone: 'head', k: .06, accent: .7 }, { e: [4.86, 5.0, 0], r: [.34, .05, .07], rot: -.2, bone: 'head', k: .06, accent: .5 }, { e: [4.02, 4.66, .30], r: [.24, .30, .14], bone: 'head', k: .1 }, { e: [.15, 2.95, .42], r: [.62, .75, .26], bone: 'pelvis', k: .25 }],
-    dents: [{ e: [4.60, 4.86, .33], r: [.17, .10, .09], k: .05 }, { e: [5.24, 4.77, .13], r: [.05, .035, .05], k: .02 }],
-    hind: hind([.46, .54, .56, .52, .48, .46], [[.02, 3.15, .62, .34, 'hThigh'], [.32, 2.52, .52, .30], [.64, 1.95, .28, .21, 'hShin'], [.40, 1.55, .27, .19], [-.16, 1.02, .15, .12, 'hMeta'], [.10, .22, .13, .13, 'hToe']], 'bird'), toe: [.78, .13, .075],
+    col: { back: [.105, .070, .045], base: [.235, .155, .095], belly: [.46, .37, .26], mark: [.045, .030, .024], accent: [.27, .105, .055], pat: 0, freq: .95, amt: .75, scale: .85 }, eye: [.95, .52, .08], slit: 1,
+    front: [[0, 3.38, 0, .98, .66, 'pelvis'], [.9, 3.20, 0, 1.22, .94, 'spine1'], [1.8, 3.24, 0, 1.24, 1.02, 'chest'], [2.52, 3.56, 0, 1.04, .82], [3.00, 3.98, 0, .84, .62, 'neck1'], [3.36, 4.40, 0, .70, .54, 'neck2'], [3.74, 4.68, 0, .56, .49]],
+    tail: [[0, 3.38, 0, .98, .66], [-1, 3.38, 0, .86, .59, 'tail1'], [-2.1, 3.34, 0, .68, .48, 'tail2'], [-3.2, 3.30, 0, .51, .36, 'tail3'], [-4.4, 3.28, 0, .35, .25, 'tail4'], [-5.6, 3.3, 0, .20, .15, 'tail5'], [-7, 3.42, 0, .05, .045]],
+    head: [3.74, 4.66], skull: [[3.74, 4.74, 0, .36, .40], [4.05, 4.84, 0, .42, .47], [4.40, 4.85, 0, .375, .335], [4.78, 4.785, 0, .305, .235], [5.10, 4.70, 0, .255, .205], [5.28, 4.635, 0, .19, .165]],
+    jaw: [[3.92, 4.38, 0, .22, .33], [4.35, 4.12, 0, .195, .235], [4.78, 3.95, 0, .145, .165], [5.10, 3.86, 0, .115, .125]], jawJoint: [3.86, 4.50], open: .40,
+    extra: [{ e: [4.30, 5.10, .20], r: [.22, .085, .085], rot: -.12, bone: 'head', k: .06, accent: .3 }, { e: [4.72, 5.045, 0], r: [.34, .055, .070], rot: -.24, bone: 'head', k: .06, accent: .25 }, { e: [4.00, 4.60, .30], r: [.28, .30, .15], bone: 'head', k: .2 }, { e: [.15, 2.95, .44], r: [.74, .88, .32], bone: 'pelvis', k: .28 }],
+    dents: [{ e: [4.62, 4.86, .355], r: [.17, .11, .10], k: .05 }, { e: [5.24, 4.77, .13], r: [.05, .035, .05], k: .02 }],
+    hind: hind([.46, .54, .56, .52, .48, .46], [[.02, 3.15, .72, .40, 'hThigh'], [.32, 2.52, .62, .36], [.64, 1.95, .33, .25, 'hShin'], [.38, 1.55, .32, .23], [-.16, 1.02, .175, .145, 'hMeta'], [.10, .22, .15, .15, 'hToe']], 'bird'), toe: [.80, .15, .09],
     arm: { mirror: 1, parent: 'chest', k: .1, s: [[2.42, 3.02, .44, .19, .13, 'aUp'], [2.30, 2.62, .52, .11, .09, 'aFo'], [2.58, 2.46, .52, .07, .06, 'aHa'], [2.72, 2.36, .52, .05, .045]] },
     eyeAt: [4.27, 4.93, .285, .068], teeth: { n: 11, len: .16, w: .040 }, claws: .17, ridge: { n: 44, h: .045 }, headK: 1.2, legK: 1.14, graze: { pelvis: .75, neck: .42, head: .1 },
   },
@@ -136,4 +136,13 @@ export const PLAYABLE = GROUPS.flatMap(g => g[1]);
 for (const s of Object.values(SPECIES)) {
   if (s.headK) { const k = s.headK, [hx, hy] = s.head, S = q => { q[0] = hx + (q[0] - hx) * k; q[1] = hy + (q[1] - hy) * k; for (let i = 2; i < q.length; i++) if (typeof q[i] === 'number') q[i] *= k; }; s.skull.forEach(S); s.jaw.forEach(S); S(s.jawJoint); S(s.eyeAt); for (const e of [...s.extra, ...s.dents]) if (!e.bone || e.bone === 'head') { if (e.e) { S(e.e); e.r = e.r.map(v => v * k); } } if (s.teeth) { s.teeth.len *= k; s.teeth.w *= k; } }
   if (s.legK) s.hind.s.forEach((q, i) => { q[3] *= s.legK; q[4] *= s.legK; });
+}
+
+/** Lower jaws are fitted to the upper lip so a closed mouth is closed along its whole length. */
+for (const s of Object.values(SPECIES)) {
+  if (!s.teeth && s.gait !== 'fly') s.eyeAt[3] *= 1.30; if (s.teeth && s.hip > 2) s.eyeAt[3] = Math.max(s.eyeAt[3], s.hip * .0225); if (s.gait === 'fly') continue; const K = s.skull, J = s.jaw, [jx, jy] = s.jawJoint, a = K.at(-1), b = J.at(-1), C = Math.atan2(a[1] - a[3] * .8 - jy, a[0] - jx) - Math.atan2(b[1] + b[3] * .8 - jy, b[0] - jx) + .055, c = Math.cos(C), n = Math.sin(C);
+  const under = x => { let i = 0; while (i < K.length - 2 && x > K[i + 1][0]) i++; const t = Math.max(0, Math.min(1, (x - K[i][0]) / (K[i + 1][0] - K[i][0]))); return K[i][1] + (K[i + 1][1] - K[i][1]) * t - (K[i][3] + (K[i + 1][3] - K[i][3]) * t) * .9; };
+  const wide = x => { let i = 0; while (i < K.length - 2 && x > K[i + 1][0]) i++; const t = Math.max(0, Math.min(1, (x - K[i][0]) / (K[i + 1][0] - K[i][0]))); return [3, 4].map(v => K[i][v] + (K[i + 1][v] - K[i][v]) * t); };
+  { const dx = b[0] - jx, dy = b[1] - jy, tip = dx * Math.cos(C) - dy * Math.sin(C) + b[3] * .6, lim = a[0] + a[3] * .45 - jx; if (tip > lim) for (const q of J) q[0] = jx + (q[0] - jx) * (1 - (tip - lim) / dx); }
+  s.jaw = J.map((q, i) => { if (i === J.length - 1) return q; const dx = q[0] - jx, dy = q[1] - jy, x = jx + dx * c - dy * n, y = jy + dx * n + dy * c, P = !s.teeth, g = Math.min(under(x) + (P ? .55 * wide(x)[0] : 0) - (y + q[3] * .95), q[3] * 2.2); if (g <= 0) return q; const p = [...q]; if (P) p[4] = Math.max(q[4], Math.min(q[4] * 1.3, wide(x)[1] * .92)); p[1] += g * .5 * c; p[0] += g * .5 * n; p[3] += g * .5; return p; });
 }

@@ -1,5 +1,5 @@
 // Keeps a copy of the game so it opens offline. Online, the newest files always win.
-const CACHE = 'deep-time-9';
+const CACHE = 'deep-time-10';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/fonts.css', 'lib/three.module.min.js', 'lib/three.core.min.js',
   ...['util', 'gfx', 'light', 'world', 'flora', 'cover', 'species', 'species2', 'dino', 'creature', 'audio', 'fx', 'quests', 'pad', 'game'].map(n => `js/${n}.js`),
   ...['700', '800', '900'].map(w => `fonts/sofia-sans-extra-condensed-latin-${w}-normal.woff2`), ...['400', '600', '700'].map(w => `fonts/sofia-sans-latin-${w}-normal.woff2`),
