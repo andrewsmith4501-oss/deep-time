@@ -140,7 +140,7 @@ for (const s of Object.values(SPECIES)) {
 
 /** Lower jaws are fitted to the upper lip so a closed mouth is closed along its whole length. */
 for (const s of Object.values(SPECIES)) {
-  if (s.gait === 'fly') continue; const K = s.skull, J = s.jaw, [jx, jy] = s.jawJoint, a = K.at(-1), b = J.at(-1), C = Math.atan2(a[1] - a[3] * .8 - jy, a[0] - jx) - Math.atan2(b[1] + b[3] * .8 - jy, b[0] - jx) + .055, c = Math.cos(C), n = Math.sin(C);
+  if (!s.teeth && s.gait !== 'fly') s.eyeAt[3] *= 1.30; if (s.gait === 'fly') continue; const K = s.skull, J = s.jaw, [jx, jy] = s.jawJoint, a = K.at(-1), b = J.at(-1), C = Math.atan2(a[1] - a[3] * .8 - jy, a[0] - jx) - Math.atan2(b[1] + b[3] * .8 - jy, b[0] - jx) + .055, c = Math.cos(C), n = Math.sin(C);
   const under = x => { let i = 0; while (i < K.length - 2 && x > K[i + 1][0]) i++; const t = Math.max(0, Math.min(1, (x - K[i][0]) / (K[i + 1][0] - K[i][0]))); return K[i][1] + (K[i + 1][1] - K[i][1]) * t - (K[i][3] + (K[i + 1][3] - K[i][3]) * t) * .9; };
   const wide = x => { let i = 0; while (i < K.length - 2 && x > K[i + 1][0]) i++; const t = Math.max(0, Math.min(1, (x - K[i][0]) / (K[i + 1][0] - K[i][0]))); return [3, 4].map(v => K[i][v] + (K[i + 1][v] - K[i][v]) * t); };
   { const dx = b[0] - jx, dy = b[1] - jy, tip = dx * Math.cos(C) - dy * Math.sin(C) + b[3] * .6, lim = a[0] + a[3] * .45 - jx; if (tip > lim) for (const q of J) q[0] = jx + (q[0] - jx) * (1 - (tip - lim) / dx); }
