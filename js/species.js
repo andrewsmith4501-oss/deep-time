@@ -1,4 +1,5 @@
 // Species data. Shapes are chains of [x, y, z, vertical radius, side radius, bone?] in metres; +x is forward, +z is the animal's right.
+import { extend } from './species2.js';
 const hind = (z, s, toes) => ({ mirror: 1, parent: 'pelvis', k: .16, s: s.map((q, i) => [q[0], q[1], z[Math.min(i, z.length - 1)], q[2], q[3], q[4]]), toes });
 export const SPECIES = {
   rex: {
@@ -123,7 +124,13 @@ export const SPECIES = {
     eyeAt: [3.02, 3.89, .088, .024], claws: 0, graze: { pelvis: .25, neck: .8, head: -.2 },
   },
 };
-export const PLAYABLE = ['rex', 'raptor', 'trike', 'anky', 'alamo', 'para', 'quetz', 'thes'];
+extend(SPECIES);
+/** abilities, wild numbers and cooldowns of the original eight: w weight, c group size, cap most alive at once */
+const FIRST = { rex: ['roar', { w: .75, c: [1, 1], cap: 2 }], raptor: ['pounce', { w: .8, c: [2, 3], cap: 4 }], trike: ['charge', { w: 1.6, c: [2, 4], cap: 6, open: 1.5 }], anky: ['brace', { w: .8, c: [1, 1], cap: 2, swamp: 1.5, forest: 1.3 }], alamo: ['stomp', { w: .4, c: [1, 3], cap: 3, open: 1.6, swamp: 1.6 }], para: ['rally', { w: 2.4, c: [4, 7], cap: 8, open: 1.4 }], thes: ['dash', { w: 2.0, c: [2, 5], cap: 7, small: 1.5 }], quetz: ['fly', { w: .7, c: [1, 2], cap: 3 }] };
+for (const k in FIRST) [SPECIES[k].abil, SPECIES[k].pop] = FIRST[k]; SPECIES.trike.ram = 1; SPECIES.anky.tailhit = 1;
+export const COOLDOWN = { roar: 14, pounce: 3.5, charge: 9, brace: 11, stomp: 8, rally: 25, dash: 7, fly: 1, bite: 9, ram: 9, display: 16, whip: 8, butt: 6, sweep: 8 };
+export const GROUPS = [['Hunters', ['rex', 'spino', 'allo', 'carno', 'yuty', 'raptor', 'dilo', 'ovi', 'compy']], ['Plant eaters', ['trike', 'styra', 'stego', 'anky', 'alamo', 'brachio', 'diplo', 'theri', 'igua', 'para', 'pachy', 'galli', 'thes']], ['Fliers', ['quetz', 'ptera']]];
+export const PLAYABLE = GROUPS.flatMap(g => g[1]);
 
 // scale heads and thicken legs where a species asks for it
 for (const s of Object.values(SPECIES)) {

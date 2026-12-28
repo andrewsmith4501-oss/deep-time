@@ -46,7 +46,19 @@ const MODES = {
   idle: v => ({ ...v, dur: clamp(v.dur * .55, .3, 2.2), pitch: scaleP(v.pitch, .68), rough: Math.min(.95, v.rough * 1.25), noise: v.noise * 1.4, layer: null, drive: v.drive * .7, mouth: [[0, .5], [.5, .68], [1, .5]] }), alarm: v => ({ ...v, dur: clamp(v.dur * .4, .25, 1.4), pitch: scaleP(v.pitch, 1.25) }),
   die: v => ({ ...v, dur: clamp(v.dur * 1.05, .9, 4.4), pitch: [[0, v.pitch[1][1] * 1.3], [.25, v.pitch[1][1]], [1, v.pitch[0][1] * .55]], noise: v.noise * 1.4, env: [[0, 0], [.04, 1], [.3, .8], [.7, .4], [1, 0]] }),
 };
-const BIG = new Set(['rex', 'trike', 'anky', 'alamo', 'para']);
+const vary = (b, pk, fk, dk, o = {}) => ({ ...V[b], dur: V[b].dur * dk, pitch: V[b].pitch.map(q => [q[0], q[1] * pk]), form: V[b].form.map(f => [f[0] * fk, f[1], f[2]]), layer: V[b].layer && { ...V[b].layer, pitch: V[b].layer.pitch.map(q => [q[0], q[1] * pk]) }, ...o });
+Object.assign(V, {
+  allo: vary('rex', 1.45, 1.28, .78, { rough: .72, growl: 34 }), carno: vary('rex', 1.25, 1.12, .66, { noise: .5, growl: 41, rough: .9 }), spino: vary('rex', .86, .84, 1.12, { growl: 19, noise: .5, mouth: [[0, .5], [.3, .9], [.7, 1.05], [1, .5]] }), yuty: vary('rex', 1.55, 1.2, .95, { rough: .5, noise: .34, vib: .02, vibR: 6 }),
+  dilo: { dur: 1.7, pitch: [[0, 320], [.12, 940], [.3, 720], [.45, 1080], [.75, 820], [1, 300]], jit: .05, growl: 55, rough: .5, noise: .2, sub: .45, form: [[820, 6, 2], [1700, 6, 1.7], [3100, 6, 1.1], [4700, 5, .5]], drive: 2, env: [[0, 0], [.05, 1], [.34, .5], [.44, 1], [.8, .7], [1, 0]] },
+  compy: { dur: .30, pitch: [[0, 1700], [.3, 2700], [.6, 2100], [1, 1500]], jit: .04, growl: 60, rough: .4, noise: .12, sub: .2, form: [[2100, 7, 2], [3700, 7, 1.4], [5600, 6, .6]], drive: 1.6, env: E1 },
+  ovi: { dur: .75, pitch: [[0, 700], [.2, 1150], [.4, 860], [.6, 1240], [1, 640]], jit: .04, growl: 38, rough: .5, noise: .2, sub: .4, form: [[1100, 6, 2], [2300, 6, 1.6], [3900, 6, .9]], drive: 1.9, env: [[0, 0], [.08, 1], [.38, .4], [.55, 1], [1, 0]] },
+  ptera: vary('quetz', 1.55, 1.4, .8), stego: vary('anky', .92, .95, 1.5, { rough: .65, growl: 22 }), styra: vary('trike', 1.35, 1.25, .8),
+  pachy: { dur: .8, pitch: [[0, 150], [.2, 260], [.6, 210], [1, 120]], jit: .05, growl: 40, rough: .6, noise: .3, sub: .5, form: [[380, 5, 2.2], [900, 5, 1.7], [2000, 5, .8]], drive: 2, env: E1 }, igua: vary('para', .82, .8, .8, { rough: .4, growl: 28, noise: .16 }),
+  galli: { dur: .95, pitch: [[0, 240], [.2, 330], [.4, 300], [.6, 380], [1, 250]], jit: .03, growl: 24, rough: .55, noise: .16, sub: .4, form: [[520, 6, 2.2], [1250, 6, 1.5], [2600, 6, .7]], drive: 1.7, env: [[0, 0], [.1, .9], [.4, .5], [.6, 1], [1, 0]] },
+  theri: { dur: 2.2, pitch: [[0, 70], [.2, 118], [.55, 96], [1, 58]], jit: .06, growl: 16, rough: .7, noise: .3, sub: .6, form: [[190, 5, 2.4], [460, 5, 1.8], [1150, 5, .9]], drive: 2, env: [[0, 0], [.1, .8], [.4, 1], [.8, .6], [1, 0]] },
+  brachio: vary('alamo', .84, .88, 1.1), diplo: vary('alamo', 1.28, 1.2, .82, { rough: .4, growl: 18 }),
+});
+const BIG = new Set(['rex', 'trike', 'anky', 'alamo', 'para', 'spino', 'allo', 'yuty', 'stego', 'theri', 'brachio', 'diplo', 'igua']);
 export const VOICES = V; export const voiceSpec = (id, m) => MODES[m](V[id]);
 
 export class Audio {
@@ -63,15 +75,16 @@ export class Audio {
   buf(key, fn) { if (this.cache[key]) return this.cache[key]; let d = fn(); if (!Array.isArray(d)) d = [d]; const b = this.c.createBuffer(d.length, d[0].length, SR); d.forEach((x, i) => b.copyToChannel(x, i)); return this.cache[key] = b; }
   vbuf(id, m, k) { return this.buf(id + m + k, () => fullVoice(MODES[m](V[id]), id.length * 97 + m.length * 13 + k * 7 + 1, BIG.has(id))); }
   prime() {
-    const q = []; for (const k of [0, 1]) for (const id in V) for (const m of k ? ['call', 'idle'] : ['idle', 'call', 'attack', 'hurt', 'alarm', 'die']) q.push([id, m, k]);
-    const slow = () => this.primeSlow(q);
     try {
       const src = `const SR=${SR};const clamp=${clamp};const lerp=${lerp};const curve=${curve};${rng};${synthVoice};${fullVoice.toString().replace('export ', '')};onmessage=e=>{const[k,o,s,b]=e.data;const r=fullVoice(o,s,b);postMessage([k,r],r.map(x=>x.buffer));};`;
-      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); let left = q.length; w.onerror = () => { w.terminate(); slow(); };
-      w.onmessage = e => { const [k, d] = e.data; if (!this.cache[k]) { const b = this.c.createBuffer(d.length, d[0].length, SR); d.forEach((x, i) => b.copyToChannel(x, i)); this.cache[k] = b; } if (!--left) w.terminate(); };
-      for (const [id, m, k] of q) w.postMessage([id + m + k, MODES[m](V[id]), id.length * 97 + m.length * 13 + k * 7 + 1, BIG.has(id)]);
-    } catch { slow(); }
+      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); this.wk = w; w.onerror = e => { e.preventDefault?.(); w.terminate(); this.wk = null; };
+      w.onmessage = e => { const [k, d] = e.data; if (!this.cache[k]) { const b = this.c.createBuffer(d.length, d[0].length, SR); d.forEach((x, i) => b.copyToChannel(x, i)); this.cache[k] = b; } };
+    } catch { this.wk = null; }
+    for (const id of this.want || []) this.queue(id); this.primed = true;
   }
+  /** a species is close by: get its whole vocabulary ready in the background */
+  need(id) { this.want ||= new Set(); if (this.want.has(id)) return; this.want.add(id); if (this.primed) this.queue(id); }
+  queue(id) { const q = []; for (const k of [0, 1]) for (const m of k ? ['call', 'idle'] : ['idle', 'call', 'attack', 'hurt', 'alarm', 'die']) q.push([id, m, k]); if (this.wk) for (const [i, m, k] of q) this.wk.postMessage([i + m + k, MODES[m](V[i]), i.length * 97 + m.length * 13 + k * 7 + 1, BIG.has(i)]); else this.primeSlow(q); }
   primeSlow(q) { const go = () => { const n = q.shift(); if (!n) return; this.vbuf(...n); setTimeout(go, 60); }; go(); }
 
   loops() {
@@ -101,7 +114,7 @@ export class Audio {
     o.connect(dest || this.sfx); if (wet) { const w = c.createGain(); w.gain.value = wet; o.connect(w); w.connect(this.rev); } this.nv = (this.nv || 0) + 1; s.onended = () => this.nv--; s.start(c.currentTime + when); return s;
   }
   voice(cr, m) {
-    if (!this.ok) return; const k = cr.id + m, now = this.c.currentTime; if (now - (this.last[k] || -9) < (m === 'idle' ? 3 : .35)) return; this.last[k] = now; const id = cr.sp.voice, alt = (m === 'call' || m === 'idle') && Math.random() < .5 ? 1 : 0, b = this.cache[id + m + alt] || this.vbuf(id, m, 0), big = cr.sp.mass > 2000, sc = Math.pow(1 / cr.scale, .42) * (.94 + Math.random() * .12); cr.voiceLen = b.duration / sc;
+    if (!this.ok) return; const k = cr.id + m, now = this.c.currentTime; if (now - (this.last[k] || -9) < (m === 'idle' ? 3 : .35)) return; this.last[k] = now; const id = cr.sp.voice, alt = (m === 'call' || m === 'idle') && Math.random() < .5 ? 1 : 0, b = this.cache[id + m + alt] || this.cache[id + m + 0] || (this.wk && !cr.player ? null : this.vbuf(id, m, 0)), big = cr.sp.mass > 2000, sc = Math.pow(1 / cr.scale, .42) * (.94 + Math.random() * .12); if (!b) { this.last[k] = 0; return; } cr.voiceLen = b.duration / sc;
     this.play(b, { pos: { x: cr.x, y: cr.y + cr.sp.hip * cr.scale * 1.3, z: cr.z }, gain: (m === 'call' || m === 'die' ? 1.0 : m === 'idle' ? .55 : 1.0) * (cr.player ? .85 : 1), rate: sc, ref: (big ? 24 : 12) * (m === 'call' ? 1.6 : 1) * Math.sqrt(cr.scale), wet: m === 'call' || m === 'die' ? .7 : .3 });
     if (big && m === 'call' && (cr.player || !this.ear || Math.hypot(cr.x - this.ear.x, cr.z - this.ear.z) < 90)) { const a = Math.random() * 6.28; for (let i = 0; i < 3; i++) { const h = a + i * 2.2 + Math.random() * .8, R = 130 + i * 95; this.play(b, { pos: { x: cr.x + Math.cos(h) * R, y: cr.y + 30, z: cr.z + Math.sin(h) * R }, rate: sc, gain: .5 - i * .1, ref: 40, wet: .8, when: R / 420 }); } }
   }
@@ -162,6 +175,6 @@ export class Audio {
   life(dt, e) {
     this.lifeT = (this.lifeT ?? 9) - dt; if (this.lifeT > 0) return; this.lifeT = 11 + Math.random() * 24; const a = Math.random() * 6.28, R = 130 + Math.random() * 150, pos = { x: e.ear.x + Math.cos(a) * R, y: e.ear.y + 10, z: e.ear.z + Math.sin(a) * R };
     if (e.night > .4 && Math.random() < .5) { this.one('boom', { pos, gain: .8, ref: 34, wet: .8, rate: .8 + Math.random() * .5 }); if (Math.random() < .6) this.one('boom', { pos: { x: e.ear.x - Math.cos(a) * R, y: pos.y, z: e.ear.z - Math.sin(a) * R }, gain: .5, ref: 34, wet: .9, rate: .7 + Math.random() * .4, when: 2.6 + Math.random() * 2 }); return; }
-    const id = ['para', 'alamo', 'trike', 'para', 'quetz', 'rex', 'anky'][Math.random() * 7 | 0], b = this.cache[id + 'call' + (Math.random() * 2 | 0)]; if (b) this.play(b, { pos, gain: id === 'rex' ? .8 : .7, ref: 30, wet: .9, rate: .86 + Math.random() * .2 });
+    const have = [...(this.want || [])].filter(i => V[i] && this.cache[i + 'call0']); if (!have.length) return; const id = have[Math.random() * have.length | 0], b = this.cache[id + 'call' + (Math.random() * 2 | 0)]; if (b) this.play(b, { pos, gain: id === 'rex' ? .8 : .7, ref: 30, wet: .9, rate: .86 + Math.random() * .2 });
   }
 }

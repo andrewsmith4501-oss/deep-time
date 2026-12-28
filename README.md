@@ -10,16 +10,44 @@ Hatch, eat, drink, grow up, dodge whatever wants to eat you, then build a nest a
 
 ## Playable animals
 
-| Animal | Diet | Ability |
+Twenty-four species, and all of them also roam the valley. Different regions favour different animals.
+
+| Animal | Food | Ability |
 | --- | --- | --- |
-| Tyrannosaurus rex | Meat | Roar scatters smaller animals |
-| Dakotaraptor | Meat | Pounce, plus two packmates |
-| Triceratops | Plants | Charge |
-| Ankylosaurus | Plants | Brace, and a tail club |
-| Alamosaurus | Plants | Stomp |
-| Parasaurolophus | Plants | Rally call |
-| Quetzalcoatlus | Meat | Flight |
-| Thescelosaurus | Plants | Dash (hard mode) |
+| Tyrannosaurus rex | Meat | Roar: scatters smaller animals |
+| Spinosaurus | Meat | Surge: run down whatever is in front |
+| Allosaurus | Meat | Hatchet bite: a single hit worth two and a half |
+| Carnotaurus | Meat | Bull rush: run down whatever is in front |
+| Yutyrannus | Meat | Roar: scatters smaller animals |
+| Dakotaraptor | Meat | Pounce: leap onto prey |
+| Dilophosaurus | Meat | Crest display: freezes nearby animals for three seconds |
+| Oviraptor | Meat | Pounce: leap onto prey |
+| Compsognathus | Meat | Scatter: a burst of speed |
+| Triceratops | Plants | Charge: run down whatever is in front |
+| Styracosaurus | Plants | Charge: run down whatever is in front |
+| Stegosaurus | Plants | Tail spikes: a heavy tail strike that scares off hunters |
+| Ankylosaurus | Plants | Brace: shrug off almost all damage |
+| Alamosaurus | Plants | Stomp: hits everything around the front feet |
+| Brachiosaurus | Plants | Stomp: hits everything around the front feet |
+| Diplodocus | Plants | Whip crack: a heavy tail strike that scares off hunters |
+| Therizinosaurus | Plants | Claw sweep: hits everything in front |
+| Iguanodon | Plants | Thumb spike: a single hit worth two and a half |
+| Parasaurolophus | Plants | Rally call: heals you and gathers your kind |
+| Pachycephalosaurus | Plants | Headbutt: stuns what it hits |
+| Gallimimus | Plants | Sprint: a burst of speed |
+| Thescelosaurus | Plants | Dash: a burst of speed |
+| Quetzalcoatlus | Meat | Take off: flight |
+| Pteranodon | Meat | Take off: flight |
+
+## Hiding from predators
+
+- **Tall ferns:** sneak or stand still inside a thicket and hunters lose sight of you. Big animals stick out.
+- **Hollow logs:** small animals can run inside. Nothing large can follow.
+- **Rock dens:** room for anything up to about two and a half metres at the hip. Resting inside heals twice as fast.
+- **Water:** sneak while swimming to go under.
+- **Hills:** ground between you and a hunter hides you.
+
+A hunter that loses you walks to where it last saw you and searches. A hunter that is too big for your shelter waits at the door, then gives up. While something is chasing you, the nearest hiding places are marked on screen. Scent shows them at any time.
 
 ## Quests and powers
 
@@ -53,7 +81,7 @@ Learn all nine to claim Primal form. Powers pass down the bloodline, but every n
 | Swap power | G | D-pad left | Swap |
 | Jump, flap | Space | Cross (A) | Jump |
 | Scent | Q | Triangle (Y) | Scent |
-| Sneak | C | R3 or D-pad down | Sneak |
+| Sneak or hide | C | R3 or D-pad down | Sneak |
 | Rest | Z or X | D-pad up | Rest |
 | Build nest | N | D-pad right | Build nest |
 | Map, menu | M or Esc | Touchpad or Options | Menu |

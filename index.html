@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .go{display:flex;flex-wrap:wrap;gap:10px}
 .go button{min-height:52px;font-size:19px}
 #species{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;margin:0 -28px;padding:4px 28px}
-#species button{flex:none;padding:0 16px;font:800 25px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;border-radius:6px;color:rgba(243,239,224,.78);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pick{display:flex;align-items:center;gap:4px;min-width:0}.pick>button{flex:none;width:44px;height:44px;font:800 34px/1 "Sofia Sans Extra Condensed",sans-serif;border-radius:6px;color:var(--bone);background:rgba(16,26,19,.55)}#species{flex:1;min-width:0;margin:0!important;padding:4px 0!important;align-items:center}#species span{flex:none;font-weight:700;font-size:14px;color:rgba(243,239,224,.66);padding:0 4px 0 18px}#species span:first-child{padding-left:2px}#species button{flex:none;padding:0 16px;font:800 25px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;border-radius:6px;color:rgba(243,239,224,.78);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #species button[aria-checked=true]{background:var(--bone);color:var(--ink);text-shadow:none}
 @media (max-aspect-ratio:21/20){#title{background:linear-gradient(0deg,rgba(16,26,19,.93) 0,rgba(16,26,19,.72) 44%,transparent 62%);justify-content:flex-end;gap:14px}#title .top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:20px;right:20px}#tname{font-size:clamp(46px,14vw,76px)}#tblurb{font-size:16px;margin:8px 0 4px}#pips{margin-bottom:14px}#species{order:-1;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}}
 @media (max-height:470px){#tblurb{display:none}#tname{font-size:46px}#pips{margin-bottom:10px;gap:2px}#tmeta{margin:4px 0 6px}#title .top h1{font-size:24px}.go button{min-height:44px}#title{padding-top:8px;padding-bottom:6px}}
@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <section id="title" aria-label="Choose your dinosaur">
 <div class="top"><h1>Deep Time</h1><button class="line" id="fs">Full screen</button></div>
 <div class="mid"><h2 id="tname"></h2><p id="tblurb"></p><p id="tmeta"><span id="tdiet"></span>. Ability: <span id="tab"></span></p><div id="pips"></div><div class="go"><button class="solid" id="continue" hidden></button><button class="solid" id="play">Hatch</button></div></div>
-<div id="species" role="radiogroup" aria-label="Species"></div>
+<div class="pick"><button id="spPrev" aria-label="Previous species">&#8249;</button><div id="species" role="radiogroup" aria-label="Species"></div><button id="spNext" aria-label="Next species">&#8250;</button></div>
 </section>
 
 <style>
@@ -96,7 +96,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tag{position:absolute;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);font-weight:700;background:rgba(16,26,19,.6);padding:5px 13px;border-radius:5px}#hide{top:calc(var(--t) + 98px)}
 #toasts{position:absolute;left:0;right:0;top:19%;display:grid;justify-items:center;gap:8px;text-align:center}
 .toast{display:grid;animation:in .5s both;padding:0 20px}.toast strong{font:900 clamp(34px,5.4vw,58px)/.95 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.toast span{font-size:17px;font-weight:600}.toast.warn strong{color:#ff8a6c}.toast.out{opacity:0;transition:opacity .5s}@keyframes in{from{opacity:0;transform:translateY(14px)}}
-.mark,.ebar{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.15;will-change:transform}.mark b{display:block;font:800 21px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.mark::after{content:"";display:block;width:10px;height:10px;margin:4px auto 0;background:currentColor;transform:rotate(45deg)}.mark.w{color:#8fe3f2}.mark.f{color:#c4ec8c}.mark.d{color:#ff8a6c}.mark.q{color:#ffd866}
+.mark,.ebar{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.15;will-change:transform}.mark b{display:block;font:800 21px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.mark::after{content:"";display:block;width:10px;height:10px;margin:4px auto 0;background:currentColor;transform:rotate(45deg)}.mark.w{color:#8fe3f2}.mark.f{color:#c4ec8c}.mark.d{color:#ff8a6c}.mark.q{color:#ffd866}.mark.c{color:#8fd3a0}#hide.alert{background:rgba(150,34,14,.82)}#hide.safe{background:rgba(28,92,54,.82)}
 #info.quest{background:rgba(16,26,19,.66);border-radius:6px;padding:8px 13px;margin:-4px 0 0 -6px;max-width:min(330px,42vw)}#info.quest #goal{color:#ffd866;font-size:18px}
 .ebar span{font:800 18px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.ebar i{display:block;width:92px;height:6px;background:rgba(16,26,19,.7);border-radius:3px;overflow:hidden;margin-top:3px}.ebar b{display:block;height:100%;background:var(--crest);transform-origin:0 50%}
 #touch{display:none}
