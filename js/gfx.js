@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { lerp, clamp, smooth } from './util.js';
 
 export const TIERS = {
+  tv:     { px: 0.6,  scale: 0.85, msaa: 0, shadow: 512,  shadowR: 32,  tufts: 1400,  tuftR: 18, ferns: 380,  fernR: 28, treeNear: 16, treeMid: 48,  ao: 0, refl: 0,   rays: 0, npc: 9,  tex: 256,  lodD: 0.38, detail: 0, imp: 750 },
   low:    { px: 1.25, scale: 0.8,  msaa: 0, shadow: 1024, shadowR: 42,  tufts: 5000,  tuftR: 26, ferns: 900,  fernR: 40, treeNear: 26, treeMid: 80,  ao: 0, refl: 0,   rays: 0, npc: 16, tex: 512,  lodD: 0.55, detail: 0 },
   medium: { px: 1.5,  scale: 1,    msaa: 2, shadow: 2048, shadowR: 58,  tufts: 14000, tuftR: 36, ferns: 2200, fernR: 58, treeNear: 38, treeMid: 115, ao: 0, refl: 0,   rays: 1, npc: 24, tex: 512,  lodD: 0.8,  detail: 1 },
   high:   { px: 1.75, scale: 1,    msaa: 4, shadow: 3072, shadowR: 76,  tufts: 30000, tuftR: 46, ferns: 4200, fernR: 76, treeNear: 52, treeMid: 150, ao: 1, refl: 512, rays: 1, npc: 32, tex: 1024, lodD: 1,    detail: 1 },

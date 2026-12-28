@@ -66,6 +66,10 @@ Controllers work over Bluetooth or USB. Connect yours, open the game, click once
 - **Android:** open the link in Chrome, open the menu, then Install app.
 - **Windows, Mac, Linux:** open the link in Chrome or Edge and use the install icon in the address bar.
 
+## Play on a TV
+
+The best way is a computer connected by HDMI, with the controller paired to the computer. Turn on **Big text for TV** in Settings. Recent smart TVs can also try the link in their own web browser, where a lighter TV mode starts by itself.
+
 It works offline after the first visit. Saves stay on each device.
 
 ## Run it locally
