@@ -76,7 +76,7 @@ vec2 wUv(vec2 xz){ return ((xz+uWorld.w)/uWorld.z+0.5)/uWorld.y; }`;
   #endif
     vWPos=(modelMatrix*w_).xyz; }`;
   C.fog_pars_fragment = 'varying vec3 vWPos;\n' + COMMON;
-  C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
+  C.fog_fragment = 'if(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e4)) gl_FragColor.rgb=diffuseColor.rgb*0.2; gl_FragColor.rgb=clamp(applyFog(gl_FragColor.rgb,vWPos),0.0,64.0);';
   C.lights_fragment_begin = C.lights_fragment_begin.replace(/(getDirectionalLightInfo\( directionalLight, directLight \);)/, '$1\n directLight.color*=cloudShadow(vWPos)*farShadow(vWPos,FSBIAS);')
     .replace(/(#if \( NUM_DIR_LIGHTS > 0 \)[\s\S]*?RE_Direct\( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight \);)/,
       `$1
