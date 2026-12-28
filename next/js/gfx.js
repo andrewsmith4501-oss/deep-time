@@ -6,8 +6,8 @@ export const TIERS = {
   tv:     { px: 0.6,  scale: 0.85, msaa: 0, shadow: 512,  shadowR: 32,  tufts: 1400,  tuftR: 18, ferns: 380,  fernR: 28, treeNear: 16, treeMid: 48,  ao: 0, refl: 0,   rays: 0, npc: 9,  tex: 256,  lodD: 0.38, detail: 0, imp: 750 },
   low:    { px: 1.25, scale: 0.8,  msaa: 0, shadow: 1024, shadowR: 42,  tufts: 5000,  tuftR: 26, ferns: 900,  fernR: 40, treeNear: 26, treeMid: 80,  ao: 0, refl: 0,   rays: 0, npc: 16, tex: 512,  lodD: 0.55, detail: 0 },
   medium: { px: 1.5,  scale: 1,    msaa: 2, shadow: 2048, shadowR: 58,  tufts: 14000, tuftR: 36, ferns: 2200, fernR: 58, treeNear: 38, treeMid: 115, ao: 0, refl: 0,   rays: 1, npc: 24, tex: 512,  lodD: 0.8,  detail: 1 },
-  high:   { px: 1.75, scale: 1,    msaa: 4, shadow: 3072, shadowR: 76,  tufts: 42000, tuftR: 48, tufts2: 18000, ferns: 5200, fernR: 76, treeNear: 52, treeMid: 150, ao: 1, refl: 512, rays: 1, far: 2048, shaft: 3, cloud: 3, npc: 32, tex: 1024, lodD: 1,    detail: 1 },
-  ultra:  { px: 2,    scale: 1,    msaa: 4, shadow: 4096, shadowR: 95,  tufts: 92000, tuftR: 66, tufts2: 46000, ferns: 11000, fernR: 115, treeNear: 80, treeMid: 210, ao: 1, refl: 1024, rays: 1, far: 3072, shaft: 2, cloud: 2, npc: 40, tex: 1024, lodD: 1.5, detail: 1 },
+  high:   { px: 1.75, scale: 1,    msaa: 4, shadow: 3072, shadowR: 76,  tufts: 42000, tuftR: 48, tufts2: 18000, ferns: 5200, fernR: 76, treeNear: 52, treeMid: 150, ao: 1, refl: 512, rays: 1, far: 2048, shaft: 3, cloud: 4, npc: 32, tex: 1024, lodD: 1,    detail: 1 },
+  ultra:  { px: 2,    scale: 1,    msaa: 4, shadow: 4096, shadowR: 95,  tufts: 92000, tuftR: 66, tufts2: 46000, ferns: 11000, fernR: 115, treeNear: 80, treeMid: 210, ao: 1, refl: 1024, rays: 1, far: 3072, shaft: 2, cloud: 3, npc: 40, tex: 1024, lodD: 1.5, detail: 1 },
 };
 
 // Uniforms every material shares
@@ -294,4 +294,13 @@ export class Post {
     F.useAo.value = this.ao1 ? 1 : 0; F.useFx.value = this.t.msaa ? 0 : 1; F.t.value = this.main.texture; F.tb.value = M[0].texture; F.tr.value = ray || this.black; F.px.value.set(1 / this.w, 1 / this.h); F.time.value = G.uTime.value; F.sense.value = this.sense; F.hurt.value = this.hurt; F.under.value = this.under; F.expo.value = expo;
     fsPass(r, this.fin, null); r.autoClear = true; r.shadowMap.autoUpdate = true;
   }
+}
+
+/** real GPU time per frame, so a throttled or vsynced window never looks like a slow graphics card */
+export class GpuClock {
+  static make(gl) { const x = gl.getExtension('EXT_disjoint_timer_query_webgl2'); return x ? new GpuClock(gl, x) : null; }
+  constructor(gl, x) { this.gl = gl; this.x = x; this.q = []; this.free = []; this.ms = 0; this.cpu = 0; this.n = 0; }
+  begin() { const gl = this.gl; this.t = performance.now(); while (this.q.length && gl.getQueryParameter(this.q[0], gl.QUERY_RESULT_AVAILABLE)) { const q = this.q.shift(); if (!gl.getParameter(this.x.GPU_DISJOINT_EXT)) { this.ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; this.n++; } this.free.push(q); } this.on = this.q.length < 6; if (this.on) { const q = this.free.pop() || gl.createQuery(); gl.beginQuery(this.x.TIME_ELAPSED_EXT, q); this.q.push(q); } }
+  end() { if (this.on) this.gl.endQuery(this.x.TIME_ELAPSED_EXT); this.cpu = performance.now() - this.t; }
+  busy(raw) { return this.n > 5 && this.ms > .2 ? Math.min(100, raw, Math.max(this.ms, this.cpu)) : Math.min(100, raw); }
 }

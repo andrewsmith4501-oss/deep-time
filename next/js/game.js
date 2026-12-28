@@ -1,7 +1,7 @@
 // Game loop: input, camera, survival, combat, population, weather, interface.
 import * as THREE from 'three';
 import { clamp, lerp, smooth, damp, angDelta, tick, rng } from './util.js';
-import { TIERS, DEF, G, Sky, Post, makeGroundTextures } from './gfx.js';
+import { TIERS, DEF, GpuClock, G, Sky, Post, makeGroundTextures } from './gfx.js';
 import { FarShadow, Shafts, Clouds } from './light.js';
 import { World, LANDMARKS, HALF, SIZE, N } from './world.js';
 import { Flora, KINDS } from './flora.js';
@@ -45,7 +45,7 @@ export class Game {
   async load() {
     const bar = (p, t) => { $('bar').style.width = (p * 100).toFixed(1) + '%'; if (t) $('ltxt').textContent = t; };
     const cv = $('c'), r = this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = false;
-    const q = this.q = store.get('quality') || 'auto', tn = this.tn = window.__tier || (q === 'auto' ? autoTier(r) : q); this.tier = TIERS[tn]; const T = this.tier; if (T.far && r.getContext().getExtension('EXT_color_buffer_float')) DEF.d.FARSH = 1; else T.far = 0;
+    const q = this.q = store.get('quality') || 'auto', tn = this.tn = window.__tier || (q === 'auto' ? autoTier(r) : q); this.tier = TIERS[tn]; const T = this.tier; this.gq = GpuClock.make(r.getContext()); if (T.far && r.getContext().getExtension('EXT_color_buffer_float')) DEF.d.FARSH = 1; else T.far = 0;
     const scene = this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(58, 1, .15, 6500); this.big(store.get('big') ?? TV); if (TV) $('ltxt2').hidden = false; bar(.03, 'Mixing soil and stone'); await tick(); this.tex = makeGroundTextures(r, T.tex);
     const w = this.world = new World(); bar(.06, 'Raising mountains'); await w.generate(p => bar(.06 + p * .40, p > .45 ? 'Letting rivers carve' : 'Raising mountains')); w.buildTerrain(scene, this.tex, T); w.buildWater(scene, this.tex, T); this.sky = new Sky(scene, T); this.post = new Post(r, T); bar(.48, 'Growing forests'); await tick();
     this.flora = new Flora(scene, w, this.tex, T, r); await this.flora.build(p => bar(.48 + p * .18)); this.hide = this.flora.hideFromReflection(); if (T.far) this.farS = new FarShadow(r, w, this.flora, T.far); if (T.shaft) { this.post.shafts = new Shafts(); this.post.sunL = this.sky.sun; } if (T.cloud) this.post.clouds = new Clouds(r); G.uFSz.value = T.far || 1024;
@@ -203,7 +203,7 @@ export class Game {
   }
 
   // ---------- frame ----------
-  loop(t) { requestAnimationFrame(q => this.loop(q)); const raw = t - this.last; if (raw < 4) return; this.last = t; this.pad.poll(Math.min(.05, raw / 1000)); const dt = Math.min(.05, raw / 1000); this.fms = lerp(this.fms, Math.min(100, raw), .05); if ((this.fc = (this.fc || 0) + 1) % 90 === 0 && document.visibilityState === 'visible') { const o = this.dyn, tgt = TOUCH || TV ? 34 : 19; if (this.fms > tgt * 1.3 && this.dyn <= .55 && (this.lite || 0) < 2) { this.lite = (this.lite || 0) + 1; const f = this.flora; for (const m of [f.tufts, f.ferns, f.tufts2].filter(Boolean)) m.geometry.instanceCount = Math.floor(m.geometry.instanceCount * .55); this.tier.rays = 0; } if (this.fms > tgt * 1.12) this.dyn = Math.max(TV ? .4 : .5, this.dyn - .1); else if (this.fms < tgt * .9 && this.dyn < 1) this.dyn = Math.min(1, this.dyn + .05); if (Math.abs(o - this.dyn) > .01) this.resize(); } this.frame(dt); }
+  loop(t) { requestAnimationFrame(q => this.loop(q)); const raw = t - this.last; if (raw < 4) return; this.last = t; this.pad.poll(Math.min(.05, raw / 1000)); const dt = Math.min(.05, raw / 1000); this.fms = lerp(this.fms, this.gq ? this.gq.busy(raw) : Math.min(100, raw), .05); if ((this.fc = (this.fc || 0) + 1) % 90 === 0 && document.visibilityState === 'visible') { const o = this.dyn, tgt = TOUCH || TV ? 34 : this.gq ? 15 : 19; if (this.fms > tgt * 1.3 && this.dyn <= .55 && (this.lite || 0) < 2) { this.lite = (this.lite || 0) + 1; const f = this.flora; for (const m of [f.tufts, f.ferns, f.tufts2].filter(Boolean)) m.geometry.instanceCount = Math.floor(m.geometry.instanceCount * .55); this.tier.rays = 0; } if (this.fms > tgt * 1.12) this.dyn = Math.max(TV ? .4 : .5, this.dyn - .1); else if (this.fms < tgt * .9 && this.dyn < 1) this.dyn = Math.min(1, this.dyn + .05); if (Math.abs(o - this.dyn) > .01) this.resize(); } this.gq?.begin(); this.frame(dt); this.gq?.end(); }
   update(dt) {
     this.time += dt; const p = this.player, play = this.mode === 'play'; G.uTime.value = this.time; this.environment(dt); if (play && !p.dead) { this.control(dt); if (this.mode !== 'play' || this.player !== p) return; this.survive(dt); this.quests.update(dt); } else { p.eat = 0; if (this.mode === 'title') { p.x += 0; p.lookY = Math.sin(this.time * .4) * .6; p.v = 0; } else p.drive(dt, 0, null); }
     if (p.sp.gait === 'fly' && this.mode === 'title') { p.fly = false; } p.pose(dt); G.uPlayer.value.set(p.x, p.y, p.z, p.r * 1.15 + .2); G.uFog.value.w = clamp(p.v / 3); G.uFog.value.z = this.weather.rain;
