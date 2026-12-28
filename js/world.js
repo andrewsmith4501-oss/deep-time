@@ -1,7 +1,7 @@
 // World generation: heightmap, erosion, rivers, biomes, terrain chunks and water.
 import * as THREE from 'three';
 import { clamp, lerp, smooth, rng, noise, fbm, ridged, tick } from './util.js';
-import { G, patch, COMMON, HEIGHT_GLSL } from './gfx.js';
+import { G, patch, COMMON, HEIGHT_GLSL, DEF } from './gfx.js';
 
 export const SIZE = 2560, N = 1024, CELL = SIZE / N, HALF = SIZE / 2;
 export const LANDMARKS = [
@@ -151,7 +151,7 @@ export class World {
   surface(x, z) { const y = this.height(x, z); if (y < -.15) return 'water'; if (this.bio(x, z, 2) > .5) return 'mud'; if (y < 3.2 && x < -600) return 'sand'; if (this.bio(x, z, 3) > .4 || this.bio(x, z, 0) < .22) return 'rock'; return 'soft'; }
 
   buildTerrain(scene, tex, tier) {
-    const mat = this.mat = patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }), {
+    const mat = this.mat = patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }), { bias: '4.5',
       u: { tA: { value: tex.albedo }, tN: { value: tex.normal } },
       v: [['#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.0,1.0,0.0);']],
       fp: HEIGHT_GLSL + /* glsl */`
@@ -182,7 +182,11 @@ export class World {
         diffuseColor.rgb=c;`],
       ['#include <roughnessmap_fragment>', 'float roughnessFactor=gNr.z;'],
       ['#include <normal_fragment_maps>', `vec2 dn=(gNr.xy*2.0-1.0)*1.15; vec3 T=normalize(cross(vec3(0.0,0.0,1.0),gN)); T=normalize(vec3(gN.y,-gN.x,0.0)); vec3 Bt=cross(T,gN); vec3 wn=normalize(gN+T*dn.x+Bt*dn.y); normal=normalize((viewMatrix*vec4(wn,0.0)).xyz);`],
-      ['#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gNr.w; reflectedLight.directDiffuse*=mix(1.0,gNr.w,0.35); reflectedLight.indirectSpecular*=gNr.w; reflectedLight.directSpecular*=gNr.w;'],
+      ['#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=gNr.w; reflectedLight.directDiffuse*=mix(1.0,gNr.w,0.35); reflectedLight.indirectSpecular*=gNr.w; reflectedLight.directSpecular*=gNr.w;
+      #if DETAIL==1
+        vec3 vw_=normalize(cameraPosition-vWPos); reflectedLight.indirectSpecular+=skyRef(vw_,normalize(mix(gN,wn,0.55)),gNr.z,0.03)*gNr.w*(1.0-bi.g*0.7)*2.2;
+        if(vWPos.y<0.25){ vec2 cq=vWPos.xz*0.085; float c1=texture2D(uNoise,cq+vec2(uTime*0.011,uTime*0.007)).a,c2=texture2D(uNoise,cq*1.31-vec2(uTime*0.009,-uTime*0.012)+0.37).a; float cs=pow(clamp(min(c1,c2)*1.9,0.0,1.0),2.6); reflectedLight.directDiffuse*=1.0+cs*4.2*smoothstep(0.1,-0.5,vWPos.y)*smoothstep(-7.0,-1.0,vWPos.y); }
+      #endif`],
       ['#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gLava;']],
     });
     mat.defines = { ...mat.defines, DETAIL: tier.detail };
@@ -211,7 +215,7 @@ export class World {
     for (let r = 0; r < rings - 1; r++) for (let s = 0; s < seg; s++) { const a = 1 + r * seg + s, b = 1 + r * seg + (s + 1) % seg; I.push(a, b, a + seg, b, b + seg, a + seg); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
     this.reflU = { tR: { value: null }, uRefl: { value: 0 }, uVP: { value: new THREE.Matrix4() } };
-    const m = new THREE.ShaderMaterial({ transparent: true, fog: false, uniforms: { ...G, tW: { value: tex.waves }, ...this.reflU },
+    const m = new THREE.ShaderMaterial({ transparent: true, fog: false, defines: { ...DEF.d }, uniforms: { ...G, tW: { value: tex.waves }, ...this.reflU },
       vertexShader: `precision highp sampler2D; uniform float uTime; uniform vec4 uWorld; varying vec3 vW;
         void main(){ vec3 p=(modelMatrix*vec4(position,1.0)).xyz; float sea=smoothstep(-640.0,-900.0,p.x)+smoothstep(1120.0,1260.0,max(abs(p.x),abs(p.z))); sea=min(sea,1.0); float d=length(position.xz); float k=sea*smoothstep(900.0,100.0,d);
           p.y+=k*(sin(p.x*0.09+uTime*0.9)*0.28+sin(p.x*0.051+p.z*0.07+uTime*0.7)*0.24+sin(p.z*0.16-p.x*0.05+uTime*1.3)*0.10); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0); }`,
@@ -224,7 +228,7 @@ export class World {
           vec3 sky=skyBase(R); vec2 cp=R.xz/(R.y+0.10)*0.115+uCloud.yz; float cn=texture2D(uNoise,cp).r*0.7+texture2D(uNoise,cp*2.7+0.3).r*0.3; sky=mix(sky,(uHor*0.75+uSunCol*0.12),smoothstep(1.0-uCloud.x,1.25-uCloud.x,cn)*0.8*smoothstep(0.02,0.2,R.y));
           if(uRefl>0.5&&!below){ vec4 q=uVP*vec4(vW,1.0); vec2 u=q.xy/q.w*0.5+0.5+N.xz*vec2(0.10,0.16); vec4 r=texture2D(tR,clamp(u,0.002,0.998)); sky=mix(sky,r.rgb,0.94); }
           else if(uRefl<0.5&&!below){ sky*=mix(0.5,1.0,smoothstep(0.0,0.22,R.y+sea)); }
-          float cs=cloudShadow(vW); float ndl=max(dot(uSunDir,vec3(0,1,0)),0.0);
+          float cs=cloudShadow(vW)*farShadow(vW,1.0); if(uFog.z>0.05&&dist<70.0&&!below){ vec2 rq=vW.xz*1.6; vec2 rn=vec2(0.0); for(int i=0;i<2;i++){ vec2 g=floor(rq)+float(i)*37.0,f=fract(rq)-0.5; float h=h21(g); float t=fract(uTime*(0.9+h*0.5)+h*7.0); vec2 o=f-(vec2(h21(g+3.1),h21(g+7.7))-0.5)*0.6; float r=length(o); rn+=o/max(r,0.02)*sin((r-t*0.45)*38.0)*smoothstep(0.10,0.0,abs(r-t*0.45))*(1.0-t); rq=rq*1.7+5.3; } N=normalize(N+vec3(rn.x,0.0,rn.y)*0.45*uFog.z*smoothstep(70.0,15.0,dist)); f=0.02+0.98*pow(1.0-max(dot(-V,N),0.0),5.0); } float ndl=max(dot(uSunDir,vec3(0,1,0)),0.0);
           float wet=texture2D(uBiome,wUv(vW.xz)).b*step(gd,uWorld.w-4.0); float swamp=smoothstep(200.0,120.0,length((vW.xz-vec2(390.0,730.0))*vec2(.85,1.0)));
           vec3 deep=mix(mix(vec3(.012,.050,.050),vec3(.008,.055,.085),sea),vec3(.030,.036,.014),swamp); vec3 lightIn=uSunCol*ndl*cs*0.35+mix(uZen,uHor,0.4)*1.1; float path=max(dep,0.0)/max(-V.y,0.18);
           vec3 body=deep*lightIn*(1.0+smoothstep(4.0,0.0,dep)*1.3); float al=1.0-exp(-path*mix(mix(0.42,0.26,sea),1.2,swamp)); if(below){ al=0.55; body=uHor*0.5; }
