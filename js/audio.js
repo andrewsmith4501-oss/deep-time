@@ -13,7 +13,7 @@ export function synthVoice(o, seed = 1) {
     const t = i / n; if (i % 64 === 0) { jt = (r() - .5) * 2; const m = curve(o.mouth || [[0, .7], [.25, 1], [.75, 1], [1, .65]], t); for (const f of F) { const w = 2 * Math.PI * Math.min(f.f * m, SR * .45) / SR, al = Math.sin(w) / (2 * f.q), a0 = 1 + al; f.b0 = al / a0; f.a1 = -2 * Math.cos(w) / a0; f.a2 = (1 - al) / a0; } }
     j += (jt - j) * .01; const f0 = curve(o.pitch, t) * (1 + j * o.jit + Math.sin(vib + i / SR * 6.28 * (o.vibR || 5)) * (o.vib || 0)); ph += f0 / SR; if (ph >= 1) { ph -= 1; sub = 1 - sub; } gp += (o.growl * (1 + j * .8)) / SR; if (gp >= 1) { gp -= 1; gAmp = 1 - r() * .55; }
     if (i % 640 === 0) { cT = (r() - .5) * 2; fT = (r() - .5) * 2; } chaos += (cT - chaos) * .0011; flut += (fT - flut) * .0028; const pulse = Math.pow(1 - ph, 3) * 2 - .5 - (ph < .04 ? (1 - ph / .04) * .8 : 0), rough = 1 - o.rough + o.rough * Math.pow(Math.max(0, 1 - gp * 1.5), 1.3) * gAmp * 1.6; nz = nz * .3 + (r() * 2 - 1) * .7; let s = pulse * (1 - clamp(oct * (.62 + chaos * 1.1), 0, 1) * .8 * sub) * rough * (1 + flut * .55) * (1 - o.noise * .5) + nz * o.noise * (.35 + .65 * rough) * (.6 + .4 * (1 - ph));
-    if (layer) { hp += curve(layer.pitch, t) * (1 + j * .05) / SR; const hx = hp % 1; s += (Math.sin(hx * 6.283 + Math.sin(hx * 6.283 * 2.01) * 1.4) * (.5 + .5 * rough)) * curve(layer.env, t); }
+    if (layer) { hp += curve(layer.pitch, t) * (1 + j * .13 + chaos * .04) / SR; const hx = hp % 1; s += (Math.sin(hx * 6.283 + Math.sin(hx * 6.283 * 2.01) * (1.4 + rough)) * (.30 + .70 * Math.pow(Math.max(0, 1 - gp * 1.5), 1.3) * gAmp) * .62) * curve(layer.env, t); } // the high second voice rides the same rough throat pulses, so it reads as a cry and not a whistle
     let y = s * (o.dry || .06); for (const f of F) { const v = f.b0 * (s - f.x2) - f.a1 * f.y1 - f.a2 * f.y2; f.x2 = f.x1; f.x1 = s; f.y2 = f.y1; f.y1 = v; y += v * f.g; }
     lp += (y - lp) * .9; dc += (lp - dc) * .004; out[i] = Math.tanh((lp - dc) * o.drive * .62) * curve(o.env, t);
   }
@@ -22,7 +22,7 @@ export function synthVoice(o, seed = 1) {
 /** Full voice: two slightly different throats left and right, a chest-shaking sub and a breath out at the end. */
 export function fullVoice(o, seed, big) {
   const A = synthVoice(o, seed), n0 = A.length; if (!big) { const d = Math.floor(.011 * SR), R = new Float32Array(n0); for (let i = 0; i < n0; i++) R[i] = A[i] * .72 + (i >= d ? A[i - d] * .34 : 0); return [A, R]; }
-  const B = synthVoice({ ...o, pitch: o.pitch.map((q, i) => [q[0], q[1] * (1 + (i % 2 ? .018 : -.014))]), growl: o.growl * 1.13 }, seed + 501), tail = Math.floor((.35 + o.dur * .28) * SR), n = n0 + tail, L = new Float32Array(n), R = new Float32Array(n), r = rng(seed + 77); let ph = 0, s1 = 0, s2 = 0, l1 = 0, l2 = 0, w = 0, ea = 0, eb = 0, ha = 0, hb = 0, ga = 0, gb = 0, hc = 0, hd = 0, la = 0, lb = 0; const rk = 1.0 + o.noise * 7.5, gk = .09;
+  const B = synthVoice({ ...o, pitch: o.pitch.map((q, i) => [q[0], q[1] * (1 + (i % 2 ? .018 : -.014))]), growl: o.growl * 1.13 }, seed + 501), tail = Math.floor((.35 + o.dur * .28) * SR), n = n0 + tail, L = new Float32Array(n), R = new Float32Array(n), r = rng(seed + 77); let ph = 0, s1 = 0, s2 = 0, l1 = 0, l2 = 0, w = 0, ea = 0, eb = 0, ha = 0, hb = 0, ga = 0, gb = 0, hc = 0, hd = 0, la = 0, lb = 0, tl = 0, tr = 0; const rk = 1.0 + o.noise * 7.5, gk = .09;
   for (let i = 0; i < n; i++) {
     const t = Math.min(1, i / n0), e = i < n0 ? curve(o.env, t) : 0; let f = curve(o.pitch, t); while (f > 62) f *= .5; ph += f / SR; w += (r() - .5) * .02; w *= .9995; s1 += (Math.sin(ph * 6.283) * (1 + w) - s1) * .06; s2 += (e - s2) * .002; const sub = Math.tanh(s1 * 2.6) * s2 * .25;
     // rasp: turbulence that opens and shuts with every throat pulse, the part of a roar you feel as closeness
@@ -30,7 +30,7 @@ export function fullVoice(o, seed, big) {
     // edge: the overtones a loud throat throws off
     const xa = i < n0 ? A[i] : 0, xb = i < n0 ? B[i] : 0; la += (xa - la) * .11; lb += (xb - lb) * .11; const ga2 = Math.tanh((xa - la) * 5) * .26 * e, gb2 = Math.tanh((xb - lb) * 5) * .26 * e;
     const u = clamp((i - n0 * .72) / (n - n0 * .72)), br = Math.pow(Math.sin(Math.pow(u, .55) * 3.1416), 1.6) * .20 * (.7 + .3 * Math.sin(i / SR * 6.283 * (o.growl * .5))), na = r() * 2 - 1, nb = r() * 2 - 1, cut = lerp(.16, .05, u); l1 += (na - l1) * cut; l2 += (nb - l2) * cut; const a = i < n0 ? A[i] : 0, b = i < n0 ? B[i] : 0;
-    L[i] = Math.tanh((a * .80 + b * .28 + sub + ra + ga2 + l1 * br * 3) * .95) * .95; R[i] = Math.tanh((b * .80 + a * .28 + sub + rb + gb2 + l2 * br * 3) * .95) * .95;
+    const xl = Math.tanh((a * .80 + b * .28 + sub + ra + ga2 + l1 * br * 3) * .95) * .95, xr = Math.tanh((b * .80 + a * .28 + sub + rb + gb2 + l2 * br * 3) * .95) * .95; tl += (xl - tl) * .22; tr += (xr - tr) * .22; L[i] = (xl * .24 + tl * .92) * 1.35; R[i] = (xr * .24 + tr * .92) * 1.35; // a big body soaks up the hiss: highs sit well under the chest
   }
   return [L, R];
 }
