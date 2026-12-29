@@ -82,7 +82,7 @@ Learn all nine to claim Primal form. Powers pass down the bloodline, but every n
 | Jump, flap | Space | Cross (A) | Jump |
 | Scent | Q | Triangle (Y) | Scent |
 | Call | V. Hold to be heard across the valley | D-pad down. Hold to be heard across the valley | Call. Hold to be heard across the valley |
-| Sneak or hide | C | R3 or D-pad down | Sneak |
+| Sneak or hide | C | R3 (click the right stick) | Sneak |
 | Rest | Z or X | D-pad up | Rest |
 | Build nest | N | D-pad right | Build nest |
 | Map, menu | M or Esc | Touchpad or Options | Menu |
