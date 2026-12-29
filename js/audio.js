@@ -63,6 +63,16 @@ Object.assign(V, {
   theri: { dur: 2.2, pitch: [[0, 70], [.2, 118], [.55, 96], [1, 58]], jit: .06, growl: 16, rough: .7, noise: .3, sub: .6, form: [[190, 5, 2.4], [460, 5, 1.8], [1150, 5, .9]], drive: 2, env: [[0, 0], [.1, .8], [.4, 1], [.8, .6], [1, 0]] },
   brachio: vary('alamo', .84, .88, 1.1), diplo: vary('alamo', 1.28, 1.2, .82, { rough: .4, growl: 18 }),
 });
+/** How loud a sound is to the ear (ITU-R BS.1770 integrated loudness, LUFS), so voices can be levelled by what you hear, not by their peaks. */
+export function loudness(ch, SR) {
+  const bq = (f0, Q, G, hs) => { const K = Math.tan(Math.PI * f0 / SR); if (!hs) { const a0 = 1 + K / Q + K * K; return [1 / a0, -2 / a0, 1 / a0, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0]; } const Vh = Math.pow(10, G / 20), Vb = Math.pow(Vh, .4996667741545416), a0 = 1 + K / Q + K * K; return [(Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0]; };
+  const F = [bq(1681.974450955533, .7071752369554196, 3.999843853973347, 1), bq(38.13547087602444, .5003270373238773, 0, 0)], n = ch[0].length, B = Math.round(.4 * SR), H = Math.round(.1 * SR), z = ch.map(x => { const y = new Float32Array(n); let s = x; for (const [b0, b1, b2, a1, a2] of F) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const o = new Float32Array(n); for (let i = 0; i < n; i++) { const v = b0 * s[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = s[i]; y2 = y1; y1 = v; o[i] = v; } s = o; } for (let i = 0; i < n; i++) y[i] = s[i] * s[i]; return y; });
+  const P = []; for (let a = 0; a + B <= Math.max(n, B); a += H) { let e = 0; for (const y of z) { let s = 0; const end = Math.min(n, a + B); for (let i = a; i < end; i++) s += y[i]; e += s / B; } P.push(e); if (a + B >= n) break; }
+  const lk = e => -.691 + 10 * Math.log10(e || 1e-12), g1 = P.filter(e => lk(e) > -70); if (!g1.length) return -70; const rel = lk(g1.reduce((s, e) => s + e, 0) / g1.length) - 10, g2 = g1.filter(e => lk(e) > rel); return lk(g2.reduce((s, e) => s + e, 0) / g2.length);
+}
+// The quietest a voice of each kind may be. Peak-levelled voices with soft attacks (Gallimimus, Pachy, Ankylosaurus) came out up to 9 dB under the rest of the cast;
+// anything under its floor is lifted to it (up to 5 dB), and nothing loud is turned down, so the big roars stay as they were.
+const FLOOR = { call: -9, idle: -12, attack: -11, hurt: -11, alarm: -9.5, die: -10.5 };
 const BIG = new Set(['rex', 'trike', 'anky', 'alamo', 'para', 'spino', 'allo', 'yuty', 'stego', 'theri', 'brachio', 'diplo', 'igua']);
 export const VOICES = V; export const voiceSpec = (id, m) => MODES[m](V[id]);
 
@@ -78,6 +88,8 @@ export class Audio {
   }
   setVol(k, v) { this.vol[k] = v; if (!this.ok) return; const t = this.c.currentTime; ({ master: this.master, music: this.mus, sfx: this.sfx, steps: this.feet })[k].gain.setTargetAtTime(k === 'music' ? v * 1.6 : v, t, .05); if (k === 'sfx') this.ambV.gain.setTargetAtTime(v, t, .05); }
   buf(key, fn) { if (this.cache[key]) return this.cache[key]; let d = fn(); if (!Array.isArray(d)) d = [d]; const b = this.c.createBuffer(d.length, d[0].length, SR); d.forEach((x, i) => b.copyToChannel(x, i)); return this.cache[key] = b; }
+  /** gain that brings a voice up to its floor; measured once per buffer */
+  lift(b, m) { if (b.lift === undefined) b.lift = Math.pow(10, clamp((FLOOR[m] ?? -40) - loudness([...Array(b.numberOfChannels)].map((_, i) => b.getChannelData(i)), b.sampleRate), 0, 5) / 20); return b.lift; }
   vbuf(id, m, k) { return this.buf(id + m + k, () => fullVoice(MODES[m](V[id]), id.length * 97 + m.length * 13 + k * 7 + 1, BIG.has(id))); }
   prime() {
     try {
@@ -121,8 +133,8 @@ export class Audio {
   }
   voice(cr, m) {
     if (!this.ok) return; const k = cr.id + m, now = this.c.currentTime; if (now - (this.last[k] || -9) < (m === 'idle' ? 3 : .35)) return; this.last[k] = now; const id = cr.sp.voice, alt = Math.random() < .5 ? 1 : 0, b = this.cache[id + m + alt] || this.cache[id + m + 0] || (this.wk && !cr.player ? null : this.vbuf(id, m, 0)), big = cr.sp.mass > 2000, sc = Math.pow(1 / cr.scale, .42) * (.94 + Math.random() * .12); if (!b) { this.last[k] = 0; return; } cr.voiceLen = b.duration / sc;
-    this.play(b, { pos: { x: cr.x, y: cr.y + cr.sp.hip * cr.scale * 1.3, z: cr.z }, gain: (m === 'call' || m === 'die' ? .66 : m === 'idle' ? .36 : .6) * (cr.player ? .85 : 1), rate: sc, ref: (big ? 24 : 12) * (m === 'call' ? 1.6 : 1) * Math.sqrt(cr.scale), wet: m === 'call' || m === 'die' ? .55 : .25 });
-    if (big && m === 'call' && (cr.player || !this.ear || Math.hypot(cr.x - this.ear.x, cr.z - this.ear.z) < 90)) { const a = Math.random() * 6.28; for (let i = 0; i < 3; i++) { const h = a + i * 2.2 + Math.random() * .8, R = 130 + i * 95; this.play(b, { pos: { x: cr.x + Math.cos(h) * R, y: cr.y + 30, z: cr.z + Math.sin(h) * R }, rate: sc, gain: .34 - i * .07, ref: 40, wet: .8, when: R / 420 }); } }
+    this.play(b, { pos: { x: cr.x, y: cr.y + cr.sp.hip * cr.scale * 1.3, z: cr.z }, gain: (m === 'call' || m === 'die' ? .66 : m === 'idle' ? .36 : .6) * (cr.player ? .85 : 1) * this.lift(b, m), rate: sc, ref: (big ? 24 : 12) * (m === 'call' ? 1.6 : 1) * Math.sqrt(cr.scale), wet: m === 'call' || m === 'die' ? .55 : .25 });
+    if (big && m === 'call' && (cr.player || !this.ear || Math.hypot(cr.x - this.ear.x, cr.z - this.ear.z) < 90)) { const a = Math.random() * 6.28; for (let i = 0; i < 3; i++) { const h = a + i * 2.2 + Math.random() * .8, R = 130 + i * 95; this.play(b, { pos: { x: cr.x + Math.cos(h) * R, y: cr.y + 30, z: cr.z + Math.sin(h) * R }, rate: sc, gain: (.34 - i * .07) * this.lift(b, m), ref: 40, wet: .8, when: R / 420 }); } }
   }
   thump(k, surf, v = Math.random() * 3 | 0) { return this.buf('st' + k + surf + v, () => { const big = k / 4, dur = .16 + big * .5, n = dur * SR, d = new Float32Array(n), r = rng(k * 7 + surf.length + v * 31); let lp = 0, l2 = 0; const w = surf === 'water', hard = surf === 'rock', a = w ? .5 : hard ? .30 : surf === 'mud' ? .14 : .2; for (let i = 0; i < n; i++) { const t = i / SR, u = i / n, f = lerp(150, 62, big) * Math.exp(-t * 9) + lerp(40, 24, big); lp += ((r() * 2 - 1) - lp) * a; l2 += (lp - l2) * .5; const crunch = (r() < .02 * (1 - u) ? (r() * 2 - 1) * .7 : 0) * (surf === 'soft' ? 1 : .2); d[i] = Math.sin(t * 6.283 * f) * Math.exp(-u * 5) * lerp(.35, 1.1, big) * (w ? .4 : 1) + (l2 * 2.2 + crunch * .25) * Math.exp(-u * (w ? 4 : 8)) * (w ? 1.5 : .8); d[i] = Math.tanh(d[i] * 1.3) * Math.min(1, i / 60) * .8; } return d; }); }
   /** a footfall from the recorded set: 5 sizes, 3 kinds of ground, 6 takes, never the same take twice running */
@@ -133,7 +145,7 @@ export class Audio {
   footstep(cr, surf, fore) {
     if (!this.ok) return; const now = this.c.currentTime, m = cr.sp.mass * Math.pow(cr.scale, 3), k = m > 15000 ? 4 : m > 3000 ? 3 : m > 500 ? 2 : m > 60 ? 1 : 0, gap = now - (cr.stepT ?? -9); if (gap < .085) return; cr.stepT = now; // feet that land together make one sound
     const d = cr.player || !this.ear ? 0 : Math.hypot(cr.x - this.ear.x, cr.z - this.ear.z); if (!cr.player && d > [14, 26, 55, 110, 170][k]) return; const sp = clamp(cr.v / cr.run), quick = clamp(gap / .34, .45, 1); // the faster the feet, the lighter each fall
-    this.step(k, surf, { pos: cr.player ? null : { x: cr.x, y: cr.y, z: cr.z }, gain: [.085, .125, .22, .42, .64][k] * (.55 + .45 * sp) * quick * (fore ? .7 : 1) * (cr.crouch > .5 ? .3 : 1) * (cr.player ? .85 : 1), rate: .94 + Math.random() * .12, ref: [2, 3, 6, 11, 20][k], wet: k > 2 ? .16 : .05, pan: cr.player ? (cr.stepS = -(cr.stepS || 1)) * .16 : 0 });
+    this.step(k, surf, { pos: cr.player ? null : { x: cr.x, y: cr.y, z: cr.z }, gain: [.085, .125, .26, .42, .64][k] * (.55 + .45 * sp) * quick * (fore ? .7 : 1) * (cr.crouch > .5 ? .3 : 1) * (cr.player ? .85 : 1), rate: .94 + Math.random() * .12, ref: [2, 3, 6, 11, 20][k], wet: k > 2 ? .16 : .05, pan: cr.player ? (cr.stepS = -(cr.stepS || 1)) * .16 : 0 });
   }
   one(name, o = {}) {
     if (!this.ok) return; // building blocks: click with a pitch, falling thud, filtered burst, wet squelch, bubble; every take is levelled and starts from silence
@@ -239,6 +251,6 @@ export class Audio {
   life(dt, e) {
     this.lifeT = (this.lifeT ?? 9) - dt; if (this.lifeT > 0) return; this.lifeT = 8 + Math.random() * 15; const a = Math.random() * 6.28, R = 130 + Math.random() * 150, pos = { x: e.ear.x + Math.cos(a) * R, y: e.ear.y + 10, z: e.ear.z + Math.sin(a) * R };
     if (e.night > .4 && Math.random() < .5) { this.one('boom', { pos, gain: .8, ref: 34, wet: .8, rate: .8 + Math.random() * .5 }); if (Math.random() < .6) this.one('boom', { pos: { x: e.ear.x - Math.cos(a) * R, y: pos.y, z: e.ear.z - Math.sin(a) * R }, gain: .5, ref: 34, wet: .9, rate: .7 + Math.random() * .4, when: 2.6 + Math.random() * 2 }); return; }
-    const have = [...(this.want || [])].filter(i => V[i] && this.cache[i + 'call0']); if (!have.length) return; const id = have[Math.random() * have.length | 0], b = this.cache[id + 'call' + (Math.random() * 2 | 0)]; if (b) this.play(b, { pos, gain: id === 'rex' ? .8 : .7, ref: 30, wet: .9, rate: .86 + Math.random() * .2 });
+    const have = [...(this.want || [])].filter(i => V[i] && this.cache[i + 'call0']); if (!have.length) return; const id = have[Math.random() * have.length | 0], b = this.cache[id + 'call' + (Math.random() * 2 | 0)]; if (b) this.play(b, { pos, gain: (id === 'rex' ? .8 : .7) * this.lift(b, 'call'), ref: 30, wet: .9, rate: .86 + Math.random() * .2 });
   }
 }
