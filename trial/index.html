@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Time: dinosaur survival</title>
+<meta name="description" content="An open-world dinosaur survival game in your browser. Play as eight prehistoric animals: hunt or graze, grow up, and raise the next generation.">
+<meta property="og:title" content="Deep Time: dinosaur survival">
+<meta property="og:description" content="An open-world dinosaur survival game in your browser. Play as eight prehistoric animals: hunt or graze, grow up, and raise the next generation.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://andrewsmith4501-oss.github.io/deep-time/icons/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101a13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deep Time">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--ink:#17221a;--bone:#f3efe0;--moss:#2f4a30;--deep:#101a13;--fern:#8fbf5a;--crest:#ff5a36;--sun:#f4c542;--water:#63c3d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep);color:var(--bone);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+h1,h2,.d{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:900;line-height:.92;margin:0;letter-spacing:-.005em}
+button{font:700 17px/1.1 "Sofia Sans",system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+.solid{background:var(--crest);color:#1b0b05;border-radius:6px;padding:0 22px}.solid:hover{background:#ff7352}
+.line{border-radius:6px;padding:0 18px;background:rgba(243,239,224,.14)}.line:hover{background:rgba(243,239,224,.24)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="load">
+<canvas id="c" tabindex="0" aria-label="Game view"></canvas>
+
+<style>
+#load{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#e98a4a 0,#d2603a 38%,#5b2f2b 60%,#101a13 61%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom));transition:opacity .9s;overflow:hidden}
+#load.gone{opacity:0;pointer-events:none}
+#load svg{position:absolute;left:0;right:0;bottom:36%;width:100%;height:auto;min-height:240px;display:block}
+#load h1{font-size:clamp(64px,15vw,150px);position:relative}
+#load p{margin:14px 0 10px;font-weight:600;position:relative}
+.track{height:6px;background:rgba(243,239,224,.2);border-radius:3px;overflow:hidden;max-width:560px;position:relative}
+#bar{height:100%;width:2%;background:var(--crest)}
+</style>
+<div id="load">
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="860" cy="190" r="92" fill="#ffd9a0"/><path d="M0 420V300L150 210l70 40 130-120 90 90 60-30 120 110 140-60 110 50 120-80 110 60 100-40v230z" fill="#8a3f33"/><path d="M0 420v-60l120-26 180 20 240-34 260 30 200-22 200 30v62z" fill="#101a13"/><path d="M610.0,230.9 609.2,229.2 606.9,227.0 601.8,223.6 599.6,221.4 583.5,216.6 581.0,215.4 571.4,212.9 565.7,212.1 560.4,212.3 554.5,214.0 543.2,220.5 542.6,219.7 542.9,220.8 537.8,224.5 537.0,223.9 536.7,225.0 531.6,228.1 530.8,227.6 530.8,228.7 525.4,233.2 524.9,232.3 524.9,233.8 523.5,234.9 519.5,237.1 518.9,236.6 518.9,237.1 518.1,237.7 513.6,238.8 512.7,237.7 513.0,238.5 512.5,239.1 507.7,239.7 506.8,238.5 506.5,240.0 502.0,240.2 500.9,239.1 500.9,240.2 496.1,240.5 495.3,239.4 495.0,240.5 490.5,240.5 489.3,239.1 489.6,240.0 489.1,240.5 484.5,240.5 483.4,239.1 483.1,240.5 478.6,240.5 477.5,239.1 477.5,240.2 476.9,240.8 472.7,240.8 471.9,239.7 471.6,240.8 467.1,241.4 465.9,240.0 465.9,241.1 464.5,241.7 461.2,241.9 459.7,240.5 459.7,242.2 454.9,242.5 454.1,241.4 453.8,242.8 449.3,242.8 447.9,241.1 448.2,242.5 446.8,243.1 444.8,243.1 443.4,243.6 442.3,242.2 442.0,243.9 437.5,244.5 436.3,243.1 436.3,244.2 435.8,244.8 431.3,245.0 430.4,243.9 430.4,245.0 429.3,245.6 425.6,245.9 424.5,244.8 424.2,246.2 419.4,246.7 418.6,245.6 418.3,247.0 413.5,248.1 411.8,246.4 412.1,248.1 410.7,248.7 408.2,249.0 407.0,249.5 405.9,248.1 405.6,249.8 401.4,250.7 400.0,249.3 399.7,251.2 396.3,252.1 395.2,252.1 394.3,251.2 394.3,252.1 393.8,252.6 389.3,253.5 388.4,252.4 388.1,253.8 383.3,254.9 382.2,253.5 381.9,255.2 378.8,256.0 377.4,256.0 376.3,254.6 376.3,256.3 375.2,256.9 371.5,257.4 370.7,256.6 370.4,257.7 365.6,258.8 364.7,257.7 364.5,259.1 359.9,260.0 358.8,258.8 358.8,260.0 357.7,260.5 353.7,261.1 352.9,260.3 353.2,260.8 352.3,261.7 348.1,262.5 347.0,261.4 347.3,261.9 346.7,262.8 342.5,263.6 341.1,262.5 341.1,263.9 336.5,264.8 335.4,263.9 335.1,265.0 330.3,265.6 329.5,264.8 329.2,265.9 324.4,266.7 323.6,265.9 323.6,267.0 318.5,267.6 317.7,266.5 317.9,267.6 316.2,268.2 312.6,268.4 312.0,267.6 311.7,268.7 306.9,269.3 306.1,268.4 306.4,269.0 305.8,269.6 301.3,270.1 300.5,269.6 300.2,270.1 295.7,270.7 294.5,270.1 293.4,271.0 289.2,271.3 288.6,270.4 288.3,271.3 287.2,271.5 256.2,273.2 253.4,273.8 250.0,275.5 279.0,279.4 298.5,281.4 321.3,283.1 356.0,284.5 389.3,286.5 414.9,289.0 427.9,291.0 430.7,291.8 432.7,291.8 433.5,292.7 437.2,299.4 440.0,303.1 440.9,305.1 445.9,310.2 445.6,312.4 442.8,314.9 434.9,320.6 429.6,325.9 426.2,331.0 424.2,336.7 422.8,343.4 422.5,348.5 421.7,353.3 421.7,358.1 422.8,360.3 424.2,361.2 426.8,361.7 438.9,361.5 445.9,362.0 449.0,361.2 450.7,361.7 450.7,360.9 452.7,361.7 450.7,358.6 447.9,358.4 445.9,357.5 433.0,355.0 430.4,354.1 429.6,352.4 430.7,348.2 431.0,344.3 433.0,338.1 434.1,336.1 436.9,333.6 452.1,328.8 456.4,326.2 459.5,323.4 459.7,336.7 460.3,339.5 462.3,344.8 465.7,349.1 469.9,353.0 475.5,357.0 478.9,358.4 479.8,359.2 480.3,361.5 481.2,362.6 482.6,363.4 484.3,363.7 504.3,364.0 507.4,363.2 508.8,363.7 508.8,362.9 510.5,363.7 508.8,360.6 505.4,360.3 504.6,359.8 492.2,357.2 487.1,355.0 484.0,352.4 477.5,348.5 472.1,343.1 471.0,340.9 470.7,338.1 472.4,333.0 475.0,327.6 476.7,321.7 476.7,316.6 475.5,314.1 475.5,312.7 474.7,311.6 473.8,305.9 473.0,304.2 487.7,304.2 495.5,303.4 506.5,300.6 509.1,299.2 512.7,298.0 516.7,295.8 517.8,295.8 519.8,296.9 522.0,296.9 522.0,297.8 524.0,298.0 525.4,300.0 525.1,298.9 525.4,298.6 526.0,299.2 525.4,297.5 523.7,296.9 522.3,294.1 521.2,293.2 528.2,287.9 533.6,283.1 538.4,278.0 542.6,272.4 546.3,265.9 557.0,249.3 560.7,247.3 563.5,247.3 565.7,246.7 580.7,246.7 593.4,245.3 604.9,243.3 606.6,241.9 607.2,240.8 607.2,239.1 606.1,237.4 608.3,236.3 609.4,234.9 610.0,233.2z" fill="#101a13" fill-rule="evenodd"/></svg>
+<h1>Deep Time</h1><p id="ltxt" role="status">Winding back 66 million years</p><p id="ltxt2" hidden style="margin:-6px 0 12px;font-weight:400">TVs are slower than computers. This can take a minute or two.</p><div class="track"><div id="bar"></div></div>
+</div>
+
+<style>
+#title{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;pointer-events:none;padding:calc(20px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(28px + env(safe-area-inset-left));background:linear-gradient(90deg,rgba(16,26,19,.72) 0,rgba(16,26,19,.38) 34%,transparent 58%)}
+[data-mode=title] #title{display:flex}#title button{pointer-events:auto}
+#title .top{display:flex;justify-content:space-between;align-items:center}
+#title .top h1{font-size:34px}
+#title .mid{max-width:520px}
+#tname{font-size:clamp(52px,7.4vw,104px);text-wrap:balance}
+#tblurb{margin:12px 0 6px;font-size:18px;max-width:42ch}
+#tmeta{margin:0 0 14px;font-weight:600;color:#d9dcc4}
+#pips{display:grid;gap:6px;max-width:300px;margin-bottom:20px}
+#pips div{display:grid;grid-template-columns:94px 1fr;align-items:center;font-weight:600}
+#pips i{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#pips b{height:9px;border-radius:2px;background:rgba(243,239,224,.2)}#pips b.on{background:var(--fern)}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.go button{min-height:52px;font-size:19px}
+#species{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;margin:0 -28px;padding:4px 28px}
+.pick{display:flex;align-items:center;gap:4px;min-width:0}.pick>button{flex:none;width:44px;height:44px;font:800 34px/1 "Sofia Sans Extra Condensed",sans-serif;border-radius:6px;color:var(--bone);background:rgba(16,26,19,.55)}#species{flex:1;min-width:0;margin:0!important;padding:4px 0!important;align-items:center}#species span{flex:none;font-weight:700;font-size:14px;color:rgba(243,239,224,.66);padding:0 4px 0 18px}#species span:first-child{padding-left:2px}#species button{flex:none;padding:0 16px;font:800 25px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;border-radius:6px;color:rgba(243,239,224,.78);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#species button[aria-checked=true]{background:var(--bone);color:var(--ink);text-shadow:none}
+@media (max-aspect-ratio:21/20){#title{background:linear-gradient(0deg,rgba(16,26,19,.93) 0,rgba(16,26,19,.72) 44%,transparent 62%);justify-content:flex-end;gap:14px}#title .top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:20px;right:20px}#tname{font-size:clamp(46px,14vw,76px)}#tblurb{font-size:16px;margin:8px 0 4px}#pips{margin-bottom:14px}#species{order:-1;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}}
+@media (max-height:470px){#tblurb{display:none}#tname{font-size:46px}#pips{margin-bottom:10px;gap:2px}#tmeta{margin:4px 0 6px}#title .top h1{font-size:24px}.go button{min-height:44px}#title{padding-top:8px;padding-bottom:6px}}
+</style>
+<section id="title" aria-label="Choose your dinosaur">
+<div class="top"><h1>Deep Time</h1><button class="line" id="fs">Full screen</button></div>
+<div class="mid"><h2 id="tname"></h2><p id="tblurb"></p><p id="tmeta"><span id="tdiet"></span>. Ability: <span id="tab"></span></p><div id="pips"></div><div class="go"><button class="solid" id="continue" hidden></button><button class="solid" id="play">Hatch</button></div></div>
+<div class="pick"><button id="spPrev" aria-label="Previous species">&#8249;</button><div id="species" role="radiogroup" aria-label="Species"></div><button id="spNext" aria-label="Next species">&#8250;</button></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;display:none;pointer-events:none;--l:calc(18px + env(safe-area-inset-left));--r:calc(18px + env(safe-area-inset-right));--t:calc(12px + env(safe-area-inset-top));--b:calc(18px + env(safe-area-inset-bottom));text-shadow:0 1px 4px rgba(0,0,0,.65)}
+[data-mode=play] #hud,[data-mode=pause] #hud{display:block}
+#compass{position:absolute;top:var(--t);left:50%;transform:translateX(-50%);width:min(340px,44vw);height:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#info{position:absolute;top:var(--t);left:var(--l);max-width:min(240px,27vw)}
+#goal{font-weight:700;line-height:1.2}#clock{font-size:14px;color:#dfe0cb}
+#menu{position:absolute;top:var(--t);right:var(--r);pointer-events:auto;padding:0 16px}
+#vit{position:absolute;left:var(--l);bottom:var(--b);width:min(250px,34vw);display:grid;gap:6px}
+#stage{font-size:25px}
+.gr{height:4px;background:rgba(16,26,19,.6);border-radius:2px;overflow:hidden}.gr i{display:block;height:100%;background:var(--sun);transform-origin:0 50%}
+.vb{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:center}.vb svg{width:20px;height:20px;fill:var(--bone);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.vb div{height:10px;background:rgba(16,26,19,.62);border-radius:3px;overflow:hidden}.vb i{display:block;height:100%;transform-origin:0 50%;transition:transform .15s}
+.vb div.low{animation:pulse .8s infinite alternate}@keyframes pulse{to{background:rgba(255,90,54,.7)}}
+#b-hp{background:#e2503a}#b-st{background:var(--bone)}#b-fo{background:var(--fern)}#b-wa{background:var(--water)}
+#prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:rgba(16,26,19,.72);padding:9px 16px;border-radius:6px;font-weight:700;white-space:nowrap}#prompt kbd{font:800 16px/1 "Sofia Sans";background:var(--bone);color:var(--ink);padding:3px 8px;border-radius:4px;margin-right:8px;text-shadow:none}#prompt.no kbd{display:none}
+#ab,#pw{position:absolute;right:var(--r);bottom:var(--b);background:rgba(16,26,19,.62);border-radius:6px;padding:10px 14px;font-weight:700;overflow:hidden}#pw{bottom:calc(var(--b) + 52px)}#pw::after{background:var(--sun)!important}#ab::after,#pw::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--crest);transform-origin:0 50%;transform:scaleX(calc(1 - var(--cd,0)))}#ab kbd,#pw kbd{font:800 15px/1 "Sofia Sans";background:var(--bone);color:var(--ink);padding:3px 7px;border-radius:4px;margin-right:8px;text-shadow:none}
+#nestBtn{position:absolute;left:50%;bottom:calc(var(--b) + 2px);transform:translateX(-50%);pointer-events:auto;text-shadow:none}
+.tag{position:absolute;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);font-weight:700;background:rgba(16,26,19,.6);padding:5px 13px;border-radius:5px}#hide{top:calc(var(--t) + 98px)}
+#toasts{position:absolute;left:0;right:0;top:19%;display:grid;justify-items:center;gap:8px;text-align:center}
+.toast{display:grid;animation:in .5s both;padding:0 20px}.toast strong{font:900 clamp(34px,5.4vw,58px)/.95 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.toast span{font-size:17px;font-weight:600}.toast.warn strong{color:#ff8a6c}.toast.out{opacity:0;transition:opacity .5s}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.mark,.ebar{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.15;will-change:transform}.mark b{display:block;font:800 21px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.mark::after{content:"";display:block;width:10px;height:10px;margin:4px auto 0;background:currentColor;transform:rotate(45deg)}.mark.w{color:#8fe3f2}.mark.f{color:#c4ec8c}.mark.d{color:#ff8a6c}.mark.q{color:#ffd866}.mark.c{color:#8fd3a0}#hide.alert{background:rgba(150,34,14,.82)}#hide.safe{background:rgba(28,92,54,.82)}
+#info.quest{background:rgba(16,26,19,.66);border-radius:6px;padding:8px 13px;margin:-4px 0 0 -6px;max-width:min(330px,42vw)}#info.quest #goal{color:#ffd866;font-size:18px}
+.ebar span{font:800 18px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}.ebar i{display:block;width:92px;height:6px;background:rgba(16,26,19,.7);border-radius:3px;overflow:hidden;margin-top:3px}.ebar b{display:block;height:100%;background:var(--crest);transform-origin:0 50%}
+#touch{display:none}
+@media (pointer:coarse){[data-pad="1"] #touch{display:none}[data-pad="1"] #ab,[data-pad="1"] #pw{display:block}#touch{display:block}#ab,#pw,#prompt kbd{display:none}#prompt{bottom:auto;top:calc(var(--t) + 62px);font-size:15px;padding:6px 12px}.tag{top:calc(var(--t) + 104px)}#vit{bottom:auto;top:calc(var(--t) + 70px);width:min(170px,34vw);gap:4px}#stage{font-size:21px}.vb{grid-template-columns:16px 1fr;gap:6px}.vb svg{width:16px;height:16px}.vb div{height:8px}#nestBtn{bottom:auto;top:calc(var(--t) + 150px)}#info{font-size:14px}}
+#stick{position:absolute;width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;background:rgba(243,239,224,.13);border:2px solid rgba(243,239,224,.35);opacity:0;transition:opacity .15s}#stick.on{opacity:1}#stick.run{border-color:var(--crest)}#knob{position:absolute;left:29px;top:29px;width:50px;height:50px;border-radius:50%;background:rgba(243,239,224,.75)}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;width:62px;height:62px;padding:0;font-size:14px;background:rgba(16,26,19,.55);border:2px solid rgba(243,239,224,.4);display:grid;place-items:center;touch-action:none;overflow:hidden}.tb.dn{background:rgba(243,239,224,.4)}.tb.lit{border-color:var(--sun)}
+#t-atk{width:86px;height:86px;right:var(--r);bottom:var(--b);font-size:17px;background:rgba(255,90,54,.78);color:#1b0b05;text-shadow:none;border-color:transparent}
+#t-use{right:calc(var(--r) + 98px);bottom:calc(var(--b) - 4px);width:68px;height:68px;opacity:.55}#t-use.on{opacity:1;background:var(--fern);color:var(--ink);text-shadow:none;border-color:transparent}
+#t-ab{right:calc(var(--r) + 82px);bottom:calc(var(--b) + 76px);width:70px;height:70px;line-height:1.05}#t-ab::after{content:"";position:absolute;inset:auto 0 0 0;height:calc(100%*var(--cd,0));background:rgba(16,26,19,.72)}
+#t-jump{right:var(--r);bottom:calc(var(--b) + 98px)}
+#t-pw{right:calc(var(--r) + 130px);bottom:calc(var(--b) + 132px);width:66px;height:66px;font-size:12px;line-height:1.05;text-align:center;border-color:var(--sun)}#t-pw::after{content:"";position:absolute;inset:auto 0 0 0;height:calc(100%*var(--cd,0));background:rgba(16,26,19,.72)}
+#t-swap{right:calc(var(--r) + 202px);bottom:calc(var(--b) + 142px);width:46px;height:46px;font-size:12px}
+#t-sense{right:var(--r);bottom:calc(var(--b) + 172px);width:56px;height:56px}
+#t-crouch{right:calc(var(--r) + 66px);bottom:calc(var(--b) + 158px);width:56px;height:56px}
+#t-rest{right:calc(var(--r) + 160px);bottom:calc(var(--b) + 72px);width:52px;height:52px;font-size:13px}
+@media (pointer:coarse) and (max-aspect-ratio:1/1){#nestBtn{top:calc(var(--t) + 216px)}}
+</style>
+<section id="hud" aria-label="Status">
+<canvas id="compass" width="680" height="52"></canvas>
+<div id="info"><div id="goal"></div><div id="clock"></div></div>
+<button id="menu" class="line">Menu</button>
+<div id="vit"><div class="d" id="stage"></div><div class="gr"><i id="grow"></i></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Health</title><path d="M12 21S3 14.5 3 8.6C3 5.500 5.400 3.500 8 3.500c1.700 0 3.200.9 4 2.300.8-1.400 2.300-2.300 4-2.300 2.600 0 5 2 5 5.100C21 14.500 12 21 12 21z"/></svg><div><i id="b-hp"></i></div></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Stamina</title><path d="M14 2 4 14h6l-1 8 11-13h-7z"/></svg><div><i id="b-st"></i></div></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Food</title><path d="M20.500 3.500C12 3 5 6 4.500 13c-.1 1.500.2 2.700.7 3.700L2.500 20l1.500 1.500 3-3c1 .5 2.200.8 3.500.7C18 18.500 21 12 20.500 3.500zM8 16c2-4 5-6.500 8.500-8.500C14 11 11 13.700 8 16z"/></svg><div><i id="b-fo"></i></div></div>
+<div class="vb"><svg viewBox="0 0 24 24"><title>Water</title><path d="M12 2.500S5 10.700 5 15a7 7 0 0 0 14 0c0-4.300-7-12.500-7-12.500z"/></svg><div><i id="b-wa"></i></div></div></div>
+<div id="marks"></div><div id="ebars"></div><div id="toasts" role="status"></div>
+<div class="tag" id="restTag" hidden>Resting. Move to wake</div><div class="tag" id="hide" hidden><span id="hideV"></span></div>
+<div id="prompt" hidden><kbd data-act="use">E</kbd><span id="ptext"></span></div>
+<div id="ab"><kbd data-act="ability">R</kbd><span id="abName"></span></div>
+<div id="pw" hidden><kbd data-act="power">T</kbd><span id="pwName"></span></div>
+<button id="nestBtn" class="solid" hidden>Build nest</button>
+<div id="touch"><div id="stick"><div id="knob"></div></div><button class="tb" id="t-atk">Attack</button><button class="tb" id="t-use"><span>Use</span></button><button class="tb" id="t-ab">Ability</button><button class="tb" id="t-pw" hidden><span></span></button><button class="tb" id="t-swap" hidden>Swap</button><button class="tb" id="t-jump">Jump</button><button class="tb" id="t-sense">Scent</button><button class="tb" id="t-crouch">Sneak</button><button class="tb" id="t-rest">Rest</button><button class="tb" id="t-call">Call</button></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(16,26,19,.90);overflow:auto;touch-action:pan-y;padding:calc(22px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.sheet>.in{max-width:960px;margin:0 auto;display:grid;gap:18px}
+.sheet h2{font-size:clamp(44px,8vw,78px)}.sheet p{margin:0;max-width:60ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tabs [data-tab]{padding:0 16px;border-radius:6px}.tabs [aria-selected=true]{background:var(--bone);color:var(--ink)}.tabs .sp{flex:1}
+#pane-map{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px}#mapc{width:min(100%,max(300px,calc(100vh - 150px)));justify-self:end;aspect-ratio:1;border-radius:8px;display:block}#pane-map h3{font:800 28px/1 "Sofia Sans Extra Condensed",sans-serif;margin:0 0 12px}#lms{gap:6px}#lms li.un{opacity:.6}#lms span{font-size:14px}
+body:has(.sheet:not([hidden])) #hud{display:none!important}
+@media (max-width:640px){#pane-map{grid-template-columns:1fr;gap:16px}#mapc{justify-self:start;width:100%}.tabs .sp{flex:1 0 100%;height:0}.tabs [data-tab]{padding:0 12px}}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 36px}.keys div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:7px 0;border-bottom:1px solid rgba(243,239,224,.16)}.keys b{color:var(--sun)}
+.set{display:grid;gap:16px;max-width:520px}.set label{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:14px;font-weight:600;min-height:44px}.set input[type=range]{accent-color:var(--crest);width:100%;height:30px;touch-action:pan-x}.set select{font:600 16px "Sofia Sans",sans-serif;min-height:44px;background:var(--moss);color:var(--bone);border:0;border-radius:6px;padding:0 12px}.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--crest)}
+[data-pad="1"] .sheet :focus,[data-pad="1"] #title :focus{outline:3px solid var(--sun);outline-offset:3px}[data-pad="1"],[data-pad="1"] *{cursor:none!important}kbd.gl{padding:3px 5px!important;display:inline-block;vertical-align:middle}kbd.gl svg{display:block}
+[data-big="1"] :is(#vit,#info,#menu,#ab,#pw,#prompt,#nestBtn,.toast,.tag,.mark b,.ebar span){zoom:1.45}[data-big="1"] :is(.mark span){zoom:1.25}[data-big="1"] #compass{width:min(480px,44vw)}[data-big="1"] .sheet>.in{zoom:1.3;max-width:1080px}[data-big="1"] :is(#species button,#tmeta,#tblurb,#pips,.go){zoom:1.2}[data-big="1"] #pw{bottom:calc(var(--b) + 58px)}
+ul.pl{list-style:none;margin:0;padding:0;display:grid;gap:8px}ul.pl li{display:grid}#powers li.un{opacity:.6}#powers button{display:grid;width:100%;text-align:left;font-weight:400;background:var(--moss);border-radius:6px;padding:10px 14px;line-height:1.35}#powers em{font-style:normal;font-weight:700;color:var(--sun);font-size:14px}#powers [aria-pressed=true]{outline:2px solid var(--sun)}ul.pl strong{font-size:18px}#goals li.done{opacity:.55;text-decoration:line-through}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px}.two h3{font:800 28px/1 "Sofia Sans Extra Condensed",sans-serif;margin:0 0 12px}
+#chOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}#chOpts button{background:var(--moss);border-radius:8px;padding:22px 18px;text-align:left;display:grid;gap:8px;align-content:start}#chOpts button:hover,#chOpts button:focus-visible{background:#41653f}#chOpts strong{font:900 34px/.95 "Sofia Sans Extra Condensed",sans-serif}#chOpts span{font-weight:400}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin:0}dt{font-weight:600;color:#d5d8c0}dd{margin:0;font:900 46px/1 "Sofia Sans Extra Condensed",sans-serif}
+</style>
+<section class="sheet" id="pause" hidden aria-label="Menu"><div class="in">
+<div class="tabs" role="tablist"><button role="tab" data-tab="map">Map</button><button role="tab" data-tab="line">Bloodline</button><button role="tab" data-tab="keys">Controls</button><button role="tab" data-tab="set">Settings</button><span class="sp"></span><button class="line" id="quit">Save and quit</button><button class="solid" id="resume">Resume</button></div>
+<div class="pane" id="pane-map"><canvas id="mapc" role="img" aria-label="Map of the valley"></canvas><div><h3 id="mapn"></h3><ul class="pl" id="lms"></ul></div></div>
+<div class="pane" id="pane-line" hidden><div class="two"><div><h3>Inherited traits</h3><ul class="pl" id="traits"></ul></div><div><h3>Powers</h3><ul class="pl" id="powers"></ul></div><div><h3>Milestones</h3><ul class="pl" id="goals"></ul></div></div></div>
+<div class="pane" id="pane-keys" hidden><div class="keys" id="keylist"></div></div>
+<div class="pane" id="pane-set" hidden><div class="set"><label for="quality">Graphics<select id="quality"><option value="auto">Automatic</option><option value="tv">Smart TV</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><p id="qnow" style="font-size:14px"></p><label for="v-master">Volume<input type="range" id="v-master" min="0" max="1" step=".01"></label><label for="v-music">Music<input type="range" id="v-music" min="0" max="1" step=".01"></label><label for="v-sfx">Sounds<input type="range" id="v-sfx" min="0" max="1.2" step=".01"></label><label for="v-steps">Footsteps<input type="range" id="v-steps" min="0" max="1.5" step=".01"></label><label for="sens">Look speed<input type="range" id="sens" min=".3" max="2.5" step=".05"></label><label for="inv">Invert look<input type="checkbox" id="inv"></label><label for="big">Big text for TV<input type="checkbox" id="big"></label><label for="rumble">Vibration<input type="checkbox" id="rumble"></label><label for="padstyle">Button names<select id="padstyle"><option value="auto">Match my controller</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label><p id="padnow" style="font-size:14px"></p></div></div>
+</div></section>
+<section class="sheet" id="choose" hidden aria-label="Next generation" style="display:grid;align-items:center"><div class="in"><h2 id="chTitle"></h2><p id="chText"></p><div id="chOpts"></div></div></section>
+<section class="sheet" id="dead" hidden aria-label="You died" style="display:grid;align-items:center;background:rgba(32,10,6,.84)"><div class="in"><h2>Extinct, for now</h2><p id="dText"></p><dl id="dStats"></dl><div class="go"><button class="solid" id="dAgain">Hatch again</button><button class="line" id="dQuit">Choose another species</button></div></div></section>
+
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
+<script type="module">
+const fail = (m) => { document.getElementById('ltxt').textContent = m; };
+try {
+  const { Game } = await import('./js/game.js');
+  const g = window.game = new Game(); await g.load();
+} catch (e) { console.error(e); fail(/webgl/i.test(e.message) ? 'This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.' : 'The world failed to load: ' + e.message); }
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') (()=>Promise.resolve())&&(()=>Promise.resolve())('sw.js').catch(() => {});</script>
+</body>
+</html>
