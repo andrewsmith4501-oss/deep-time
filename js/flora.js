@@ -90,14 +90,14 @@ export const KINDS = Object.keys(TREES);
 const K = Object.fromEntries(KINDS.map((n, i) => [n, i]));
 
 /** dissolves whatever stands between the camera and the player */
-export const CLEAR3 = /* glsl */`void clear3(vec3 w){ vec3 b=uPlayer.xyz+vec3(0.0,uPlayer.w*1.6,0.0),d=b-cameraPosition; float t=clamp(dot(w-cameraPosition,d)/max(dot(d,d),0.01),0.0,1.0); if(t>0.97) return; float q=length(w-cameraPosition-d*t),r=0.55+uPlayer.w*1.5*t; if(q<r*1.9&&fract(52.9829189*fract(dot(gl_FragCoord.xy+uFrm*5.588238,vec2(0.06711056,0.00583715))))>smoothstep(r,r*1.9,q)*0.9+0.06) discard; }`;
+export const CLEAR3 = /* glsl */`void clear3(vec3 w){ vec3 b=uPlayer.xyz+vec3(0.0,uPlayer.w*1.6,0.0),d=b-cameraPosition; float t=clamp(dot(w-cameraPosition,d)/max(dot(d,d),0.01),0.0,1.0); if(t>0.97) return; float q=length(w-cameraPosition-d*t),r=0.55+uPlayer.w*1.5*t; if(q<r*1.9&&fract(52.9829189*fract(dot(gl_FragCoord.xy+uFrm*5.588238,vec2(0.06711056,0.00583715))))>smoothstep(r*1.15,r*1.9,q)) discard; }`;
 const LEAF_FP = /* glsl */`vec3 directLight_dir(){ return normalize((viewMatrix*vec4(uSunDir,0.0)).xyz); } uniform highp sampler2DArray tL; varying vec4 vL; varying vec2 vUvL; varying float vTint; varying float vFade;
  float ign(vec2 p){ p+=uFrm*5.588238; return fract(52.9829189*fract(dot(p,vec2(0.06711056,0.00583715)))); }
  vec4 leafTex(){ vec4 c=texture(tL,vec3(vUvL,floor(vL.x+0.5))); vec2 d=vec2(length(dFdx(vUvL)),length(dFdy(vUvL)))*TEXS; float lod=log2(max(max(d.x,d.y),1.0)); c.a*=1.0+lod*0.28; return c; }`;
 const GRASS = `float mac=texture2D(uNoise,vWPos.xz*0.0031).r,mi=texture2D(uNoise,vWPos.xz*0.019).g; float dry=smoothstep(0.60,0.90,mac*0.65+mi*0.45); vec3 gc=mix(vec3(.060,.092,.030),vec3(.140,.166,.058),vTint*0.65+mi*0.4); gc=mix(gc,mix(vec3(.205,.180,.082),vec3(.285,.240,.120),vTint),max(step(0.90,vTint)*0.8,dry*0.55)); gc=mix(gc,gc*vec3(1.22,1.10,.80),vL.w*vL.w*0.7); gc*=mix(vec3(.80,.92,.78),vec3(1.24,1.08,.80),smoothstep(0.3,0.72,mac)); diffuseColor=vec4(gc*vL.z*mix(1.0,0.55,vCan),1.0);`, GRASS_ = GRASS;
 const WIND = /* glsl */`uniform float uTime; uniform vec4 uWind,uPlayer; attribute vec4 aL; varying vec4 vL; varying vec2 vUvL; varying float vTint,vFade; 
  float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
- float clearView(vec3 o,float s){ vec2 a=cameraPosition.xz,b=uPlayer.xz,d=b-a; float l=max(dot(d,d),1.0); float t=clamp(dot(o.xz-a,d)/l,0.0,0.94); float q=length(o.xz-a-d*t); return mix(0.13,1.0,smoothstep(1.0*s+0.5,1.9*s+1.4,q)); }
+ float clearView(vec3 o,float s){ vec2 a=cameraPosition.xz,b=uPlayer.xz,d=b-a; float l=max(dot(d,d),1.0); float t=clamp(dot(o.xz-a,d)/l,0.0,0.94); float q=length(o.xz-a-d*t); return mix(0.0,1.0,smoothstep(1.0*s+0.9,1.9*s+1.4,q)); }
  void sway(inout vec3 p, vec3 o, float s, float flut){ float ph=dot(o.xz,vec2(0.05,0.037)); float g=uWind.z*(0.55+0.45*sin(uTime*0.5+ph*1.3)); p.xz+=uWind.xy*s*g*(0.5+0.5*sin(uTime*1.1+ph*5.0))*0.55; if(flut>0.0) p+=vec3(sin(uTime*3.1+p.x*1.7+ph),cos(uTime*2.7+p.z*1.9),sin(uTime*3.7+p.y*1.3))*0.055*flut*s*g; }`;
 
 export class Flora {
