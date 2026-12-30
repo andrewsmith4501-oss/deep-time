@@ -67,6 +67,18 @@ Every landmark hides a heart stone standing in a golden light. Touch it to begin
 
 Learn all nine to claim Primal form. Powers pass down the bloodline, but every new hatchling has to find the landmarks again.
 
+## Deeds
+
+Every dinosaur also has five deeds of its own: four that fit how it lives and one for mastering its ability. A finished deed gives your bloodline a trait for good (or a burst of growth if it already has it), and mastering the ability makes it recharge faster. The Bloodline page in the menu shows your deeds and how close you are.
+
+| Kind of animal | Deeds |
+| --- | --- |
+| Apex hunters (T. rex, Spinosaurus, Allosaurus, Carnotaurus, Yutyrannus) | Bring down something heavier than you, kill another hunter, make 6 kills in one life, find 5 landmarks in one life |
+| Quick hunters (raptors, Dilophosaurus, Oviraptor, Compy) | Kill straight out of hiding, kill something twice your weight, escape a bigger hunter twice, make 10 kills in one life |
+| Fliers (Quetzalcoatlus, Pteranodon) | Catch 6 fish, fly over 5 landmarks in one life, soar 120 m above the ground, make 3 kills |
+| Giant plant eaters | Use your ability with a hunter close 3 times, kill a hunter, eat 4 kinds of plants in one life, survive 3 nights in one life |
+| Small plant eaters | Escape 3 hunters, hide while being chased, eat 4 kinds of plants in one life, reach adulthood |
+
 ## Controls
 
 | Action | Keyboard and mouse | PS5 (Xbox) | Touch |
