@@ -81,7 +81,7 @@ Every dinosaur also has five deeds of its own: four that fit how it lives and on
 
 ## Kids mode
 
-Turn on **Kids mode** in Settings for younger players. Your dinosaur can't die: when it would, it gets away instead, hunters back off and nothing can hurt it for a few seconds. It also takes a third of the damage, gets hungry and thirsty more slowly, grows faster and bites harder. The switch is saved on each device, so it stays on for the child's tablet or console and off elsewhere.
+Turn on **Kids mode** in Settings for younger players. Your dinosaur can't die: when it would, it gets away instead, hunters back off and nothing can hurt it for a few seconds. Every dinosaur in the valley is friendly: nobody hunts or fights, curious ones come over to say hello, bounce and chirp, and one you bump scampers off in play. Your dinosaur also takes a third of the damage, gets hungry and thirsty more slowly, grows faster and bites harder. The switch is saved on each device, so it stays on for the child's tablet or console and off elsewhere.
 
 ## Controls
 
