@@ -26,7 +26,7 @@ export function react(c, d, from, o = {}) {
   else if (!c.stum && f > .22 && c.v > c.run * .35) c.stum = 1;
 }
 
-function release(g, a) {
+export function release(g, a) {
   const q = a.gr, t = q.t; a.gr = null; if (t.held !== a) return; t.held = null; const s = a.atkSide || 1;
   if (q.carry) { t.air = true; t.vy = 3 + a.sp.hip * a.scale * .5; t.y = Math.max(t.y, t.cm.y - t.sp.hip * t.scale * .85); const v = 3 + a.sp.hip * a.scale * 1.1, h = a.h - s * .9; t.kx = Math.cos(h) * v; t.kz = Math.sin(h) * v; t.tos = 1; g.audio.one('whoosh', at(g, t, .3)); }
   else if (!t.dead) { t.kx = (t.kx || 0) + Math.cos(a.h) * 2.4 * q.w; t.kz = (t.kz || 0) + Math.sin(a.h) * 2.4 * q.w; if (!t.player && q.w > .55 && !t.dn && Math.random() < .55) { t.dn = { u: 0, dur: 1.7, hit: 0 }; t.deadSide = t.fallTo || 1; t.dv = 0; } }

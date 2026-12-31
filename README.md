@@ -79,6 +79,10 @@ Every dinosaur also has five deeds of its own: four that fit how it lives and on
 | Giant plant eaters | Use your ability with a hunter close 3 times, kill a hunter, eat 4 kinds of plants in one life, survive 3 nights in one life |
 | Small plant eaters | Escape 3 hunters, hide while being chased, eat 4 kinds of plants in one life, reach adulthood |
 
+## Kids mode
+
+Turn on **Kids mode** in Settings for younger players. Your dinosaur can't die: when it would, it gets away instead, hunters back off and nothing can hurt it for a few seconds. It also takes a third of the damage, gets hungry and thirsty more slowly, grows faster and bites harder. The switch is saved on each device, so it stays on for the child's tablet or console and off elsewhere.
+
 ## Controls
 
 | Action | Keyboard and mouse | PS5 (Xbox) | Touch |

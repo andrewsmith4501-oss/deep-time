@@ -50,10 +50,10 @@ export class Creature {
   attack() { if (this.gr || this.held || this.dn || this.cd > 0 || this.dead || this.sleep > .5) return false; this.cd = this.sp.stat.cd; this.atkT = 0; this.hitDone = false; this.atkSide = Math.random() < .5 ? 1 : -1; this.game.audio?.voice(this, 'attack'); return true; }
   roar() { if (this.roarT >= 0 || this.dead) return false; this.roarT = 0; this.game.audio?.voice(this, 'call'); return true; }
   hurt(d, from, o = {}) {
-    if (this.dead) return; if (this.brace > .5) d *= .15; if (this.armorK) d *= this.armorK; this.hp -= d; this.hurtT = 1; this.barT = 6; react(this, d, from, o); this.game.onHurt(this, d, from, o.tick);
+    if (this.dead) return; if (this.player && this.game.kids) { if (this.game.safeT > 0) return; d *= .35; } if (this.brace > .5) d *= .15; if (this.armorK) d *= this.armorK; this.hp -= d; this.hurtT = 1; this.barT = 6; react(this, d, from, o); this.game.onHurt(this, d, from, o.tick);
     if (this.hp <= 0) this.die(from); else { if (!o.tick && Math.random() < (o.grab ? 1 : .5)) this.game.audio?.voice(this, 'hurt'); if (from && !this.player) { this.ai.fear = 1; this.ai.by = from; if (this.herd) for (const c of this.game.crs) if (c.herd === this.herd && c !== this) { c.ai.fear = Math.max(c.ai.fear, .8); c.ai.by = from; } } }
   }
-  die(from) { this.dead = true; this.hp = 0; this.deadT = this.dn ? .8 : 0; this.fell = !!this.dn; if (!this.dn) this.deadSide = from ? this.fallTo || 1 : Math.random() < .5 ? 1 : -1; this.dn = null; this.stum = 0; this.dv = clamp(this.v / this.run); if (this.gr) this.gr.u = 1; this.meat = this.meatMax = this.sp.mass * this.massK(); this.fly = false; this.game.audio?.voice(this, 'die'); this.game.onDeath(this, from); }
+  die(from) { if (this.player && this.game.kids && this.game.mode === 'play') return this.game.rescue(this); this.dead = true; this.hp = 0; this.deadT = this.dn ? .8 : 0; this.fell = !!this.dn; if (!this.dn) this.deadSide = from ? this.fallTo || 1 : Math.random() < .5 ? 1 : -1; this.dn = null; this.stum = 0; this.dv = clamp(this.v / this.run); if (this.gr) this.gr.u = 1; this.meat = this.meatMax = this.sp.mass * this.massK(); this.fly = false; this.game.audio?.voice(this, 'die'); this.game.onDeath(this, from); }
 
   // ---------- movement ----------
   /** want: desired speed, dir: desired heading (or null) */
